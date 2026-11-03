@@ -12,6 +12,16 @@ import {
 } from "lucide-react";
 import api from "../api/axios";
 
+const StatusBadge = ({ isDeactivated, className = "" }) => (
+  <span
+    className={`shrink-0 rounded-full px-2 py-1 text-xs ${
+      isDeactivated ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700"
+    } ${className}`}
+  >
+    {isDeactivated ? "Deactivated" : "Active"}
+  </span>
+);
+
 const AdminPartners = () => {
   const navigate = useNavigate();
 
@@ -133,49 +143,55 @@ const AdminPartners = () => {
       {!loading && !error && filteredPartners.length > 0 && (
         <div className="grid gap-3">
           {filteredPartners.map((partner) => (
+            // Mobile: info on top, actions in a row underneath.
+            // sm+: single row, info left and actions right (as before).
             <div
               key={partner._id}
-              className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4 transition hover:shadow-md"
+              className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-3 transition hover:shadow-md sm:flex-row sm:items-center sm:justify-between sm:p-4"
             >
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <User size={17} className="text-gray-700" />
+                  <User size={17} className="shrink-0 text-gray-700" />
 
-                  <p className="font-semibold capitalize text-black">
+                  <p className="min-w-0 truncate font-semibold capitalize text-black">
                     {partner.userName}
                   </p>
+
+                  {/* Mobile: badge sits next to the name */}
+                  <StatusBadge
+                    isDeactivated={partner.isDeactivated}
+                    className="ml-auto sm:hidden"
+                  />
                 </div>
 
                 <div className="mt-1 flex items-center gap-2 text-sm text-gray-600">
-                  <Phone size={15} />
-                  <span>{partner.contactNumber}</span>
+                  <Phone size={15} className="shrink-0" />
+                  <span className="truncate">{partner.contactNumber}</span>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
-                <span
-                  className={`rounded-full px-2 py-1 text-xs ${
-                    partner.isDeactivated
-                      ? "bg-red-100 text-red-700"
-                      : "bg-green-100 text-green-700"
-                  }`}
-                >
-                  {partner.isDeactivated ? "Deactivated" : "Active"}
-                </span>
+              <div className="flex items-center gap-2 sm:gap-3">
+                {/* Desktop: badge sits with the actions */}
+                <StatusBadge
+                  isDeactivated={partner.isDeactivated}
+                  className="hidden sm:inline-block"
+                />
 
                 <button
                   onClick={() =>
                     navigate(`/admin/dashboard?assignedToId=${partner._id}`)
                   }
-                  className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-1.5 text-sm font-semibold text-black transition hover:bg-gray-50"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-1.5 text-sm font-semibold text-black transition hover:bg-gray-50 sm:flex-none"
                 >
                   <Briefcase size={16} />
                   Jobs
                 </button>
 
                 {confirmDeactivateId === partner._id ? (
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-gray-600">Deactivate?</span>
+                  <div className="flex flex-1 items-center gap-2 sm:flex-none">
+                    <span className="flex-1 text-xs text-gray-600 sm:flex-none">
+                      Deactivate?
+                    </span>
                     <button
                       onClick={() => handleToggle(partner)}
                       disabled={togglingId === partner._id}
@@ -194,7 +210,7 @@ const AdminPartners = () => {
                   <button
                     onClick={() => handleToggle(partner)}
                     disabled={togglingId === partner._id}
-                    className={`flex items-center justify-center gap-2 rounded-lg px-4 py-1.5 text-sm font-semibold transition disabled:opacity-50 ${
+                    className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-4 py-1.5 text-sm font-semibold transition disabled:opacity-50 sm:flex-none ${
                       partner.isDeactivated
                         ? "bg-green-600 text-white hover:bg-green-700"
                         : "bg-red-600 text-white hover:bg-red-700"

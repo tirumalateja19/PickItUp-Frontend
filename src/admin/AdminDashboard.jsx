@@ -59,11 +59,12 @@ const STATUS_DOT_COLOR = {
 
 const ARCHIVABLE_STATUSES = ["Dispatched", "Cancelled"];
 
-const PillSelect = ({ children, ...props }) => (
-  <div className="relative">
+// `className` styles the wrapper so callers can control width/grid placement.
+const PillSelect = ({ children, className = "", ...props }) => (
+  <div className={`relative ${className}`}>
     <select
       {...props}
-      className="appearance-none pl-4 pr-8 py-2 rounded-full border border-gray-200 bg-white text-sm text-gray-700 focus:outline-none"
+      className="w-full appearance-none pl-4 pr-8 py-2 rounded-full border border-gray-200 bg-white text-sm text-gray-700 focus:outline-none"
     >
       {children}
     </select>
@@ -198,16 +199,17 @@ const AdminDashboard = () => {
 
   return (
     <div className="p-2">
-      {/* Pill filter bar */}
-      <div className="flex flex-wrap gap-2 mb-6">
-        <div className="relative flex items-center gap-2 pl-4 pr-3 py-2 rounded-full border border-gray-400 bg-white text-sm text-gray-700">
-          <Search className="size-4 text-gray-400" />
+      {/* Pill filter bar: 2-column grid on mobile, wrapping flex row from sm up */}
+      <div className="grid grid-cols-2 gap-2 mb-6 sm:flex sm:flex-wrap">
+        {/* Search: full width on mobile */}
+        <div className="col-span-2 flex items-center gap-2 pl-4 pr-3 py-2 rounded-full border border-gray-400 bg-white text-sm text-gray-700 sm:col-span-1">
+          <Search className="size-4 shrink-0 text-gray-400" />
           <input
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search client name"
-            className="bg-transparent focus:outline-none text-sm w-40"
+            className="bg-transparent focus:outline-none text-sm w-full min-w-0 sm:w-40"
           />
         </div>
 
@@ -217,6 +219,7 @@ const AdminDashboard = () => {
             setStatusFilter(e.target.value);
             setCurrentPage(1);
           }}
+          className="min-w-0 sm:w-auto"
         >
           {STATUS_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -232,6 +235,7 @@ const AdminDashboard = () => {
             setCurrentPage(1);
           }}
           disabled={partnersLoading}
+          className="min-w-0 sm:w-auto"
         >
           <option value="">Assigned to</option>
           {partners.map((partner) => (
@@ -241,8 +245,10 @@ const AdminDashboard = () => {
           ))}
         </PillSelect>
 
-        <div className="relative flex items-center gap-2 pl-4 pr-3 py-2 rounded-full border border-gray-200 bg-white text-sm text-gray-700">
-          <Calendar className="size-4 text-gray-400" />
+        {/* From / To sit side by side on mobile. The calendar icon is hidden
+            there because the native date input already shows one. */}
+        <div className="flex min-w-0 items-center gap-2 pl-3 pr-2 py-2 rounded-full border border-gray-200 bg-white text-sm text-gray-700 sm:pl-4 sm:pr-3">
+          <Calendar className="hidden size-4 shrink-0 text-gray-400 sm:block" />
           <span className="text-gray-400">From</span>
           <input
             type="date"
@@ -251,12 +257,12 @@ const AdminDashboard = () => {
               setFromDate(e.target.value);
               setCurrentPage(1);
             }}
-            className="bg-transparent focus:outline-none text-sm"
+            className="bg-transparent focus:outline-none text-sm min-w-0 flex-1"
           />
         </div>
 
-        <div className="relative flex items-center gap-2 pl-4 pr-3 py-2 rounded-full border border-gray-200 bg-white text-sm text-gray-700">
-          <Calendar className="size-4 text-gray-400" />
+        <div className="flex min-w-0 items-center gap-2 pl-3 pr-2 py-2 rounded-full border border-gray-200 bg-white text-sm text-gray-700 sm:pl-4 sm:pr-3">
+          <Calendar className="hidden size-4 shrink-0 text-gray-400 sm:block" />
           <span className="text-gray-400">To</span>
           <input
             type="date"
@@ -265,7 +271,7 @@ const AdminDashboard = () => {
               setToDate(e.target.value);
               setCurrentPage(1);
             }}
-            className="bg-transparent focus:outline-none text-sm"
+            className="bg-transparent focus:outline-none text-sm min-w-0 flex-1"
           />
         </div>
 
@@ -274,7 +280,7 @@ const AdminDashboard = () => {
           onClick={handleExport}
           disabled={exporting}
           title="Download the jobs matching the current filters as a CSV file"
-          className="ml-auto flex items-center gap-2 px-4 py-2 rounded-full border border-gray-300 bg-white text-sm text-gray-700 hover:bg-gray-50 transition disabled:opacity-50"
+          className="col-span-2 flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-gray-300 bg-white text-sm text-gray-700 hover:bg-gray-50 transition disabled:opacity-50 sm:col-span-1 sm:ml-auto"
         >
           {exporting ? (
             <Loader2 className="size-4 animate-spin" />
@@ -315,21 +321,44 @@ const AdminDashboard = () => {
               : "Cancelled jobs can't be edited";
 
             return (
+              // Mobile: two stacked rows (info, then actions). md+: one row.
               <div
                 key={job._id}
-                className="flex items-center gap-4 bg-white rounded-2xl border border-gray-200 p-4"
+                className="flex flex-col gap-3 bg-white rounded-2xl border border-gray-200 p-3 sm:p-4 md:flex-row md:items-center md:gap-4"
               >
-                <div className="flex flex-col items-center justify-center w-14 h-14 rounded-xl border border-gray-200 shrink-0">
-                  <span className="text-lg font-semibold text-black leading-none">
-                    {day}
-                  </span>
-                  <span className="text-xs text-gray-500">{month}</span>
-                </div>
+                {/* Row 1 on mobile: date badge + name + quick info */}
+                <div className="flex min-w-0 items-center gap-3 md:contents">
+                  <div className="flex flex-col items-center justify-center w-14 h-14 rounded-xl border border-gray-200 shrink-0">
+                    <span className="text-lg font-semibold text-black leading-none">
+                      {day}
+                    </span>
+                    <span className="text-xs text-gray-500">{month}</span>
+                  </div>
 
-                <div className="flex-1 min-w-0">
-                  <p className="font-serif text-xl text-black capitalize truncate">
-                    {job.clientName}
-                  </p>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-serif text-lg md:text-xl text-black capitalize truncate">
+                      {job.clientName}
+                    </p>
+
+                    {/* Mobile-only summary (these columns are hidden below md) */}
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500 md:hidden">
+                      <span className="flex items-center gap-1.5 capitalize">
+                        <span className={`size-2 rounded-full ${dotColor}`} />
+                        {job.status}
+                        {job.locked && (
+                          <Lock className="size-3 text-red-600" />
+                        )}
+                      </span>
+                      {job.clientCity && (
+                        <span className="truncate max-w-[9rem]">
+                          {job.clientCity}
+                        </span>
+                      )}
+                      <span className="truncate max-w-[9rem]">
+                        {job.assignedTo || "Unassigned"}
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
                 <div className="hidden md:flex flex-col text-sm w-32 shrink-0">
@@ -353,85 +382,90 @@ const AdminDashboard = () => {
                   </span>
                 </div>
 
-                {canEdit ? (
-                  <Link
-                    to={`/admin/jobs/${job._id}/edit`}
-                    title="Edit job"
-                    className="flex items-center justify-center size-9 rounded-full border border-gray-300 text-gray-500 hover:bg-gray-50 hover:text-black transition shrink-0"
-                  >
-                    <Pencil className="size-4" />
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    disabled
-                    title={editBlockedReason}
-                    className="flex items-center justify-center size-9 rounded-full border border-gray-300 text-gray-500 opacity-30 cursor-not-allowed shrink-0"
-                  >
-                    <Pencil className="size-4" />
-                  </button>
-                )}
-
-                <div className="relative shrink-0">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setConfirmArchiveId(
-                        confirmArchiveId === job._id ? null : job._id,
-                      )
-                    }
-                    disabled={!canArchive || archivingId === job._id}
-                    title={
-                      job.isArchived
-                        ? "Already archived"
-                        : canArchive
-                          ? "Archive job"
-                          : "Only dispatched or cancelled jobs can be archived"
-                    }
-                    className="flex items-center justify-center size-9 rounded-full border border-gray-300 text-gray-500 hover:bg-gray-50 hover:text-black transition disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed"
-                  >
-                    {archivingId === job._id ? (
-                      <Loader2 className="size-4 animate-spin" />
-                    ) : (
-                      <Archive className="size-4" />
-                    )}
-                  </button>
-
-                  {confirmArchiveId === job._id && canArchive && (
-                    <div className="absolute right-0 top-11 z-10 w-56 bg-white border border-gray-200 rounded-xl shadow-lg p-3">
-                      <p className="text-sm text-black mb-3">
-                        Archive this job?
-                      </p>
-                      <div className="flex justify-end gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setConfirmArchiveId(null)}
-                          className="text-xs px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-100 transition"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleArchive(job._id)}
-                          className="text-xs px-3 py-1.5 rounded-lg bg-black text-white hover:bg-gray-800 transition"
-                        >
-                          Yes, archive
-                        </button>
-                      </div>
-                    </div>
+                {/* Row 2 on mobile: actions. md:contents keeps the original
+                    single-row layout on larger screens. */}
+                <div className="flex items-center gap-2 md:contents">
+                  {canEdit ? (
+                    <Link
+                      to={`/admin/jobs/${job._id}/edit`}
+                      title="Edit job"
+                      className="flex items-center justify-center size-9 rounded-full border border-gray-300 text-gray-500 hover:bg-gray-50 hover:text-black transition shrink-0"
+                    >
+                      <Pencil className="size-4" />
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      title={editBlockedReason}
+                      className="flex items-center justify-center size-9 rounded-full border border-gray-300 text-gray-500 opacity-30 cursor-not-allowed shrink-0"
+                    >
+                      <Pencil className="size-4" />
+                    </button>
                   )}
-                </div>
 
-                <Link
-                  to={`/admin/jobs/${job._id}`}
-                  className={`shrink-0 text-sm font-medium px-4 py-2 rounded-full border transition ${
-                    job.locked
-                      ? "border-red-300 text-red-600 hover:bg-red-50"
-                      : "border-gray-300 hover:bg-gray-50"
-                  }`}
-                >
-                  View details
-                </Link>
+                  <div className="relative shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfirmArchiveId(
+                          confirmArchiveId === job._id ? null : job._id,
+                        )
+                      }
+                      disabled={!canArchive || archivingId === job._id}
+                      title={
+                        job.isArchived
+                          ? "Already archived"
+                          : canArchive
+                            ? "Archive job"
+                            : "Only dispatched or cancelled jobs can be archived"
+                      }
+                      className="flex items-center justify-center size-9 rounded-full border border-gray-300 text-gray-500 hover:bg-gray-50 hover:text-black transition disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+                    >
+                      {archivingId === job._id ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <Archive className="size-4" />
+                      )}
+                    </button>
+
+                    {confirmArchiveId === job._id && canArchive && (
+                      <div className="absolute left-0 md:left-auto md:right-0 top-11 z-10 w-56 bg-white border border-gray-200 rounded-xl shadow-lg p-3">
+                        <p className="text-sm text-black mb-3">
+                          Archive this job?
+                        </p>
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setConfirmArchiveId(null)}
+                            className="text-xs px-3 py-1.5 rounded-lg text-gray-600 hover:bg-gray-100 transition"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleArchive(job._id)}
+                            className="text-xs px-3 py-1.5 rounded-lg bg-black text-white hover:bg-gray-800 transition"
+                          >
+                            Yes, archive
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Fills the rest of the row on mobile */}
+                  <Link
+                    to={`/admin/jobs/${job._id}`}
+                    className={`flex-1 text-center text-sm font-medium px-4 py-2 rounded-full border transition md:flex-none md:shrink-0 ${
+                      job.locked
+                        ? "border-red-300 text-red-600 hover:bg-red-50"
+                        : "border-gray-300 hover:bg-gray-50"
+                    }`}
+                  >
+                    View details
+                  </Link>
+                </div>
               </div>
             );
           })}

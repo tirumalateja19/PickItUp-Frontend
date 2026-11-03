@@ -50,11 +50,12 @@ const STATUS_DOT_COLOR = {
   Dispatched: "bg-green-500",
 };
 
-const PillSelect = ({ children, ...props }) => (
-  <div className="relative">
+// `className` styles the wrapper so callers can control width/grid placement.
+const PillSelect = ({ children, className = "", ...props }) => (
+  <div className={`relative ${className}`}>
     <select
       {...props}
-      className="appearance-none pl-4 pr-8 py-2 rounded-full border border-gray-200 bg-white text-sm text-gray-700 focus:outline-none"
+      className="w-full appearance-none pl-4 pr-8 py-2 rounded-full border border-gray-200 bg-white text-sm text-gray-700 focus:outline-none"
     >
       {children}
     </select>
@@ -124,25 +125,28 @@ const PartnerDashboard = () => {
 
   return (
     <div className="p-2">
-      {/* Pill filter bar */}
-      <div className="flex flex-wrap gap-2 mb-6">
-        <div className="relative flex items-center gap-2 pl-4 pr-3 py-2 rounded-full border border-gray-400 bg-white text-sm text-gray-700">
-          <Search className="size-4 text-gray-400" />
+      {/* Pill filter bar: 2-column grid on mobile, wrapping flex row from sm up */}
+      <div className="grid grid-cols-2 gap-2 mb-6 sm:flex sm:flex-wrap">
+        {/* Search: full width on mobile */}
+        <div className="col-span-2 flex items-center gap-2 pl-4 pr-3 py-2 rounded-full border border-gray-400 bg-white text-sm text-gray-700 sm:col-span-1">
+          <Search className="size-4 shrink-0 text-gray-400" />
           <input
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search client name"
-            className="bg-transparent focus:outline-none text-sm w-40"
+            className="bg-transparent focus:outline-none text-sm w-full min-w-0 sm:w-40"
           />
         </div>
 
+        {/* Status: full width on mobile */}
         <PillSelect
           value={statusFilter}
           onChange={(e) => {
             setStatusFilter(e.target.value);
             setCurrentPage(1); // Reset page on filter change
           }}
+          className="col-span-2 sm:col-span-1 sm:w-auto"
         >
           {STATUS_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -151,8 +155,10 @@ const PartnerDashboard = () => {
           ))}
         </PillSelect>
 
-        <div className="relative flex items-center gap-2 pl-4 pr-3 py-2 rounded-full border border-gray-200 bg-white text-sm text-gray-700">
-          <Calendar className="size-4 text-gray-400" />
+        {/* From / To sit side by side on mobile. The calendar icon is hidden
+            there because the native date input already shows one. */}
+        <div className="flex min-w-0 items-center gap-2 pl-3 pr-2 py-2 rounded-full border border-gray-200 bg-white text-sm text-gray-700 sm:pl-4 sm:pr-3">
+          <Calendar className="hidden size-4 shrink-0 text-gray-400 sm:block" />
           <span className="text-gray-400">From</span>
           <input
             type="date"
@@ -161,12 +167,12 @@ const PartnerDashboard = () => {
               setFromDate(e.target.value);
               setCurrentPage(1); // Reset page on filter change
             }}
-            className="bg-transparent focus:outline-none text-sm"
+            className="bg-transparent focus:outline-none text-sm min-w-0 flex-1"
           />
         </div>
 
-        <div className="relative flex items-center gap-2 pl-4 pr-3 py-2 rounded-full border border-gray-200 bg-white text-sm text-gray-700">
-          <Calendar className="size-4 text-gray-400" />
+        <div className="flex min-w-0 items-center gap-2 pl-3 pr-2 py-2 rounded-full border border-gray-200 bg-white text-sm text-gray-700 sm:pl-4 sm:pr-3">
+          <Calendar className="hidden size-4 shrink-0 text-gray-400 sm:block" />
           <span className="text-gray-400">To</span>
           <input
             type="date"
@@ -175,7 +181,7 @@ const PartnerDashboard = () => {
               setToDate(e.target.value);
               setCurrentPage(1); // Reset page on filter change
             }}
-            className="bg-transparent focus:outline-none text-sm"
+            className="bg-transparent focus:outline-none text-sm min-w-0 flex-1"
           />
         </div>
       </div>
@@ -203,29 +209,47 @@ const PartnerDashboard = () => {
             const dotColor = STATUS_DOT_COLOR[job.status] || "bg-gray-400";
 
             return (
+              // Mobile: two stacked rows (info, then actions). md+: one row.
               <div
                 key={job._id}
-                className="flex items-center gap-4 bg-white rounded-2xl border border-gray-200 p-4"
+                className="flex flex-col gap-3 bg-white rounded-2xl border border-gray-200 p-3 sm:p-4 md:flex-row md:items-center md:gap-4"
               >
-                {/* Date badge */}
-                <div className="flex flex-col items-center justify-center w-14 h-14 rounded-xl border border-gray-200 shrink-0">
-                  <span className="text-lg font-semibold text-black leading-none">
-                    {day}
-                  </span>
-                  <span className="text-xs text-gray-500">{month}</span>
+                {/* Row 1 on mobile: date badge + title/address + quick info */}
+                <div className="flex min-w-0 items-center gap-3 md:contents">
+                  {/* Date badge */}
+                  <div className="flex flex-col items-center justify-center w-14 h-14 rounded-xl border border-gray-200 shrink-0">
+                    <span className="text-lg font-semibold text-black leading-none">
+                      {day}
+                    </span>
+                    <span className="text-xs text-gray-500">{month}</span>
+                  </div>
+
+                  {/* Title + address */}
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-black capitalize truncate">
+                      {job.clientName}
+                    </p>
+                    <p className="text-sm text-gray-500 truncate">
+                      {job.clientAddress}, {job.clientCity}
+                    </p>
+
+                    {/* Mobile-only summary (these columns are hidden below md) */}
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-gray-500 md:hidden">
+                      <span className="flex items-center gap-1.5 capitalize">
+                        <span className={`size-2 rounded-full ${dotColor}`} />
+                        {job.status}
+                        {job.locked && <Lock className="size-3 text-red-600" />}
+                      </span>
+                      {job.networkName && (
+                        <span className="truncate max-w-[10rem]">
+                          {job.networkName}
+                        </span>
+                      )}
+                    </div>
+                  </div>
                 </div>
 
-                {/* Title + address */}
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-black capitalize truncate">
-                    {job.clientName}
-                  </p>
-                  <p className="text-sm text-gray-500 truncate">
-                    {job.clientAddress}, {job.clientCity}
-                  </p>
-                </div>
-
-                {/* Location / Status / Network */}
+                {/* Location / Status / Network (desktop) */}
                 <div className="hidden md:flex flex-col text-sm w-32 shrink-0">
                   <span className="text-gray-400 text-xs">Location</span>
                   <span className="text-black truncate">{job.clientCity}</span>
@@ -246,29 +270,34 @@ const PartnerDashboard = () => {
                     {job.networkName || "—"}
                   </span>
                 </div>
-                
-                {job.mapLink && (
-                  <a
-                    href={job.mapLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="Open map"
-                    className="flex items-center justify-center size-9 rounded-full border border-gray-300 text-gray-500 hover:bg-gray-50 hover:text-black transition shrink-0"
-                  >
-                    <MapPin className="size-4" />
-                  </a>
-                )}
 
-                <button
-                  onClick={() => handleJobClick(job)}
-                  className={`shrink-0 text-sm font-medium px-4 py-2 rounded-full border transition ${
-                    job.locked
-                      ? "border-red-300 text-red-600 hover:bg-red-50"
-                      : "border-gray-300 hover:bg-gray-50"
-                  }`}
-                >
-                  View details
-                </button>
+                {/* Row 2 on mobile: actions. md:contents keeps the original
+                    single-row layout on larger screens. */}
+                <div className="flex items-center gap-2 md:contents">
+                  {job.mapLink && (
+                    <a
+                      href={job.mapLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title="Open map"
+                      className="flex items-center justify-center size-9 rounded-full border border-gray-300 text-gray-500 hover:bg-gray-50 hover:text-black transition shrink-0"
+                    >
+                      <MapPin className="size-4" />
+                    </a>
+                  )}
+
+                  {/* Fills the rest of the row on mobile */}
+                  <button
+                    onClick={() => handleJobClick(job)}
+                    className={`flex-1 text-center text-sm font-medium px-4 py-2 rounded-full border transition md:flex-none md:shrink-0 ${
+                      job.locked
+                        ? "border-red-300 text-red-600 hover:bg-red-50"
+                        : "border-gray-300 hover:bg-gray-50"
+                    }`}
+                  >
+                    View details
+                  </button>
+                </div>
               </div>
             );
           })}

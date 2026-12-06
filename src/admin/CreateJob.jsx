@@ -17,7 +17,7 @@ import { useLocation, useNavigate } from "react-router";
 import { openWhatsApp } from "../utils/whatsapp";
 import CustomerPicker from "./CustomerPicker";
 
-const JOBS_LIST_PATH = "/admin/dashboard";
+const JOBS_LIST_PATH = "/admin/jobs";
 
 const initialForm = {
   clientName: "",

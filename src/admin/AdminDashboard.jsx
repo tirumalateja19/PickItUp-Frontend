@@ -18,10 +18,9 @@ const STATUS_OPTIONS = [
   { value: "Open", label: "Open" },
   { value: "Completed", label: "Closed" },
   { value: "Cancelled", label: "Cancelled" },
+  { value: "Assigned", label: "Assigned" },
   { value: "PickedUp", label: "Picked Up" },
-  // { value: "Created", label: "Created" },
-  // { value: "Assigned", label: "Assigned" },
-  // { value: "AtOffice", label: "At Office" },
+  { value: "AtOffice", label: "At Office" },
 ];
 
 const MONTHS = [
@@ -77,12 +76,19 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const [statusFilter, setStatusFilter] = useState("");
+  // the dashboard tiles open this list with ?status= and ?payment=pending
+  const [searchParams] = useSearchParams();
+  const initialStatus = searchParams.get("status") || "";
+  const [statusFilter, setStatusFilter] = useState(
+    STATUS_OPTIONS.some((o) => o.value === initialStatus) ? initialStatus : "",
+  );
+  const [paymentFilter, setPaymentFilter] = useState(
+    searchParams.get("payment") === "pending" ? "pending" : "",
+  );
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [clientNameFilter, setClientNameFilter] = useState("");
-  const [searchParams] = useSearchParams();
   const [assignedToFilter, setAssignedToFilter] = useState(
     searchParams.get("assignedToId") || "",
   );
@@ -132,6 +138,7 @@ const AdminDashboard = () => {
         if (fromDate) params.fromDate = fromDate;
         if (toDate) params.toDate = toDate;
         if (clientNameFilter) params.clientName = clientNameFilter;
+        if (paymentFilter) params.payment = paymentFilter;
 
         const response = await api.get("/api/jobs", { params });
         setJobs(response.data.totalJobs);
@@ -149,6 +156,7 @@ const AdminDashboard = () => {
     fromDate,
     toDate,
     clientNameFilter,
+    paymentFilter,
     currentPage,
   ]);
 
@@ -176,6 +184,7 @@ const AdminDashboard = () => {
       if (fromDate) params.fromDate = fromDate;
       if (toDate) params.toDate = toDate;
       if (clientNameFilter) params.clientName = clientNameFilter;
+      if (paymentFilter) params.payment = paymentFilter;
 
       const response = await api.get("/api/jobs/export/csv", {
         params,
@@ -290,6 +299,24 @@ const AdminDashboard = () => {
           Export CSV
         </button>
       </div>
+
+      {paymentFilter === "pending" && (
+        <div className="mb-4 flex items-center gap-2">
+          <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-800">
+            Payment pending
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setPaymentFilter("");
+              setCurrentPage(1);
+            }}
+            className="text-sm text-gray-600 underline hover:text-black"
+          >
+            Clear
+          </button>
+        </div>
+      )}
 
       {loading && (
         <div className="flex justify-center py-10">

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import {
   ChevronDown,
   Calendar,
@@ -15,6 +15,8 @@ const STATUS_OPTIONS = [
   { value: "", label: "All" },
   { value: "Open", label: "Open" },
   { value: "Completed", label: "Closed" },
+  { value: "Assigned", label: "Assigned" },
+  { value: "PickedUp", label: "Picked Up" },
   { value: "AtOffice", label: "At Office" },
   { value: "Cancelled", label: "Cancelled" },
 ];
@@ -73,7 +75,12 @@ const PartnerDashboard = () => {
   const [totalPages, setTotalPages] = useState(1);
 
   // Filter state
-  const [statusFilter, setStatusFilter] = useState("");
+  // the dashboard tiles open this list with ?status=
+  const [searchParams] = useSearchParams();
+  const initialStatus = searchParams.get("status") || "";
+  const [statusFilter, setStatusFilter] = useState(
+    STATUS_OPTIONS.some((o) => o.value === initialStatus) ? initialStatus : "",
+  );
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [searchInput, setSearchInput] = useState("");

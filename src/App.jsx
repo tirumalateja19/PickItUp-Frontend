@@ -19,6 +19,7 @@ import AdminStats from "./admin/AdminStats.jsx";
 import CreateAdmin from "./admin/CreateAdmin.jsx";
 import EditJob from "./admin/EditJob.jsx";
 import Customers from "./jobs/Customers.jsx";
+import Home from "./jobs/Home.jsx";
 
 const App = () => {
   return (
@@ -31,7 +32,8 @@ const App = () => {
 
         <Route element={<AuthGate requiredRole="admin" />}>
           <Route element={<Layout />}>
-            <Route path="/admin/dashboard" element={<AdminDashboard />} />
+            <Route path="/admin/dashboard" element={<Home />} />
+            <Route path="/admin/jobs" element={<AdminDashboard />} />
             <Route path="/admin/jobs/:id/edit" element={<EditJob />}></Route>
             <Route path="/admin/partners" element={<Partners />}></Route>
             <Route path="/admin/customers" element={<Customers />}></Route>
@@ -63,7 +65,8 @@ const App = () => {
 
         <Route element={<AuthGate requiredRole="partner" />}>
           <Route element={<Layout />}>
-            <Route path="/partner/dashboard" element={<PartnerDashboard />} />
+            <Route path="/partner/dashboard" element={<Home />} />
+            <Route path="/partner/jobs" element={<PartnerDashboard />} />
             <Route
               path="/partner/jobs/:id"
               element={<PartnerJobDetail />}

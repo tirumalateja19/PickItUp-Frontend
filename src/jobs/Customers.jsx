@@ -10,20 +10,7 @@ import {
 } from "lucide-react";
 import api from "../api/axios";
 import { useAuth } from "../context/useAuth";
-
-const STATUS_BADGE_COLOR = {
-  Created: "bg-gray-100 text-gray-700",
-  Assigned: "bg-blue-100 text-blue-700",
-  PickedUp: "bg-purple-100 text-purple-700",
-  AtOffice: "bg-indigo-100 text-indigo-700",
-  Dispatched: "bg-green-100 text-green-700",
-  Cancelled: "bg-red-100 text-red-700",
-};
-
-const STATUS_LABEL = {
-  PickedUp: "Picked up",
-  AtOffice: "At office",
-};
+import StatusBadge from "./StatusBadge";
 
 const formatDate = (value) =>
   value
@@ -33,16 +20,6 @@ const formatDate = (value) =>
         year: "numeric",
       })
     : "";
-
-const StatusBadge = ({ status }) => (
-  <span
-    className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
-      STATUS_BADGE_COLOR[status] || "bg-gray-100 text-gray-700"
-    }`}
-  >
-    {STATUS_LABEL[status] || status}
-  </span>
-);
 
 const weightText = (job) => {
   if (job.weight) return `${job.weight.toFixed(2)} kg`;

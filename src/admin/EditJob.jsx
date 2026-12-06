@@ -17,7 +17,7 @@ import toast from "react-hot-toast";
 import api from "../api/axios";
 import { openWhatsApp } from "../utils/whatsapp";
 
-const JOBS_LIST_PATH = "/admin/dashboard";
+const JOBS_LIST_PATH = "/admin/jobs";
 
 const EDITABLE_FIELDS = [
   "clientName",

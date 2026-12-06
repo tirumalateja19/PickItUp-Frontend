@@ -1,37 +1,14 @@
 import { useState } from "react";
 import { Outlet, NavLink, useLocation } from "react-router";
 import {
-  UserPlus,
-  Users,
   KeyRound,
   LogOut,
-  History,
   Menu,
-  Archive,
   CircleUserRound,
-  ChartNoAxesCombined,
-  Package,
-  PackagePlus,
   UserCog,
-  Contact,
 } from "lucide-react";
 import { useAuth } from "../context/useAuth";
-
-const ADMIN_LINKS = [
-  { to: "/admin/dashboard", label: "Jobs", icon: Package },
-  { to: "/admin/jobs/create-job", label: "Create Job", icon: PackagePlus },
-  { to: "/admin/partners", label: "Partners", icon: Users },
-  { to: "/admin/customers", label: "Customers", icon: Contact },
-  { to: "/admin/jobs/create-partner", label: "Create Partner", icon: UserPlus },
-  { to: "/admin/stats", label: "Stats", icon: ChartNoAxesCombined },
-  { to: "/admin/audit-logs", label: "Audit Logs", icon: History },
-  { to: "/admin/jobs/archived", label: "Archive", icon: Archive },
-];
-const PARTNER_LINKS = [
-  { to: "/partner/dashboard", label: "My Jobs", icon: Package },
-  { to: "/partner/customers", label: "Customers", icon: Contact },
-  { to: "/partner/stats", label: "Stats", icon: ChartNoAxesCombined },
-];
+import { ADMIN_LINKS, PARTNER_LINKS } from "./navLinks";
 
 const Layout = () => {
   const { user, logout } = useAuth();
@@ -41,8 +18,11 @@ const Layout = () => {
   );
   const links = user?.role === "admin" ? ADMIN_LINKS : PARTNER_LINKS;
 
+  // the most specific link wins (/admin/jobs/create-job over /admin/jobs)
   const pageTitle =
-    links.find((l) => location.pathname.startsWith(l.to))?.label || "PickItUp";
+    [...links]
+      .filter((l) => location.pathname.startsWith(l.to))
+      .sort((a, b) => b.to.length - a.to.length)[0]?.label || "PickItUp";
 
   const closeMobile = () => {
     if (window.innerWidth < 1024) setSidebarOpen(false);
@@ -91,6 +71,7 @@ const Layout = () => {
                 <NavLink
                   key={link.to}
                   to={link.to}
+                  end={link.end}
                   onClick={closeMobile}
                   className={({ isActive }) =>
                     `flex items-center gap-3 rounded-full py-2 transition ${

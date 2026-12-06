@@ -214,7 +214,7 @@ const AdminPartners = () => {
 
                 <button
                   onClick={() =>
-                    navigate(`/admin/dashboard?assignedToId=${partner._id}`)
+                    navigate(`/admin/jobs?assignedToId=${partner._id}`)
                   }
                   className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-1.5 text-sm font-semibold text-black transition hover:bg-gray-50 sm:flex-none"
                 >

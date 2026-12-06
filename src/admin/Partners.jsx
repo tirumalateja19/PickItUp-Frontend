@@ -9,8 +9,11 @@ import {
   Power,
   Loader2,
   Briefcase,
+  KeyRound,
+  X,
 } from "lucide-react";
 import api from "../api/axios";
+import TemporaryPasswordCard from "./TemporaryPasswordCard";
 
 const StatusBadge = ({ isDeactivated, className = "" }) => (
   <span
@@ -31,6 +34,10 @@ const AdminPartners = () => {
   const [togglingId, setTogglingId] = useState(null);
   const [search, setSearch] = useState("");
   const [confirmDeactivateId, setConfirmDeactivateId] = useState(null);
+  const [confirmResetId, setConfirmResetId] = useState(null);
+  const [resettingId, setResettingId] = useState(null);
+  // the new temporary password, shown once in a popup
+  const [resetResult, setResetResult] = useState(null);
 
   useEffect(() => {
     const fetchPartners = async () => {
@@ -62,10 +69,38 @@ const AdminPartners = () => {
     );
   }, [partners, search]);
 
+  const handleReset = async (partner) => {
+    // Asks for confirmation first: it signs the partner out everywhere.
+    if (confirmResetId !== partner._id) {
+      setConfirmResetId(partner._id);
+      setConfirmDeactivateId(null);
+      return;
+    }
+
+    setResettingId(partner._id);
+    setConfirmResetId(null);
+
+    try {
+      const { data } = await api.post(
+        `/api/admin/partners/${partner._id}/reset-password`,
+      );
+      setResetResult({
+        userName: partner.userName,
+        contactNumber: partner.contactNumber,
+        temporaryPassword: data.temporaryPassword,
+      });
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Could not reset password");
+    } finally {
+      setResettingId(null);
+    }
+  };
+
   const handleToggle = async (partner) => {
     // Deactivating needs confirmation; activating doesn't.
     if (!partner.isDeactivated && confirmDeactivateId !== partner._id) {
       setConfirmDeactivateId(partner._id);
+      setConfirmResetId(null);
       return;
     }
 
@@ -170,7 +205,7 @@ const AdminPartners = () => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 sm:gap-3">
+              <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:gap-3">
                 {/* Desktop: badge sits with the actions */}
                 <StatusBadge
                   isDeactivated={partner.isDeactivated}
@@ -186,6 +221,39 @@ const AdminPartners = () => {
                   <Briefcase size={16} />
                   Jobs
                 </button>
+
+                {confirmResetId === partner._id ? (
+                  <div className="flex flex-1 items-center gap-2 sm:flex-none">
+                    <span className="flex-1 text-xs text-gray-600 sm:flex-none">
+                      Reset password?
+                    </span>
+                    <button
+                      onClick={() => handleReset(partner)}
+                      className="rounded-lg bg-black px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-gray-800"
+                    >
+                      Yes
+                    </button>
+                    <button
+                      onClick={() => setConfirmResetId(null)}
+                      className="rounded-lg bg-gray-200 px-3 py-1.5 text-xs font-semibold text-black transition hover:bg-gray-300"
+                    >
+                      No
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => handleReset(partner)}
+                    disabled={resettingId === partner._id}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-1.5 text-sm font-semibold text-black transition hover:bg-gray-50 disabled:opacity-50 sm:flex-none"
+                  >
+                    {resettingId === partner._id ? (
+                      <Loader2 size={16} className="animate-spin" />
+                    ) : (
+                      <KeyRound size={16} />
+                    )}
+                    Reset password
+                  </button>
+                )}
 
                 {confirmDeactivateId === partner._id ? (
                   <div className="flex flex-1 items-center gap-2 sm:flex-none">
@@ -232,6 +300,33 @@ const AdminPartners = () => {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {resetResult && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
+          onClick={() => setResetResult(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-white p-5 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-lg font-semibold text-black">
+                Password reset
+              </h3>
+              <button
+                type="button"
+                onClick={() => setResetResult(null)}
+                aria-label="Close"
+                className="rounded-full p-1 text-gray-500 hover:bg-gray-100 hover:text-black"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <TemporaryPasswordCard {...resetResult} />
+          </div>
         </div>
       )}
     </div>

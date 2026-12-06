@@ -6,6 +6,7 @@ const Shipment = ({ jobData, jobId, setJobData }) => {
   const [trackingId, setTrackingId] = useState("");
   const [networkName, setNetworkName] = useState("");
   const [recording, setRecording] = useState(false);
+  const isPaid = jobData.paymentStatus === "paid";
 
     if (!jobData.podSlipGenerated) {
       return (
@@ -48,6 +49,15 @@ const Shipment = ({ jobData, jobId, setJobData }) => {
 
   return (
     <form onSubmit={handleRecordShipment} className="flex flex-col gap-2">
+      {!isPaid && (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          Payment is pending.{" "}
+          {jobData.locked
+            ? "Unlock the job, record the payment, then dispatch."
+            : "Record the payment in the Payment section, then dispatch."}
+        </p>
+      )}
+
       <div className="flex gap-2">
         <input
           type="text"
@@ -76,8 +86,8 @@ const Shipment = ({ jobData, jobId, setJobData }) => {
 
       <button
         type="submit"
-        disabled={recording}
-        className="self-start text-sm px-4 py-2 rounded-lg bg-black text-white hover:bg-gray-800 transition disabled:opacity-50"
+        disabled={recording || !isPaid}
+        className="self-start text-sm px-4 py-2 rounded-lg bg-black text-white hover:bg-gray-800 transition disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {recording ? "Recording..." : "Record shipment"}
       </button>

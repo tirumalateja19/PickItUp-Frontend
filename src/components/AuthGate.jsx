@@ -5,6 +5,8 @@ import { Loader2 } from "lucide-react";
 const dashboardFor = (role) =>
   role === "admin" ? "/admin/dashboard" : "/partner/dashboard";
 
+const CHANGE_PASSWORD_PATH = "/auth/change-password";
+
 const AuthGate = ({ requiredRole, guestOnly = false }) => {
   const { user, loading } = useAuth();
   const location = useLocation();
@@ -42,6 +44,11 @@ const AuthGate = ({ requiredRole, guestOnly = false }) => {
         }}
       />
     );
+  }
+
+  // A temporary password (given by an admin) must be changed before anything else.
+  if (user.mustChangePassword && location.pathname !== CHANGE_PASSWORD_PATH) {
+    return <Navigate to={CHANGE_PASSWORD_PATH} replace />;
   }
 
   if (requiredRole && user.role !== requiredRole) {

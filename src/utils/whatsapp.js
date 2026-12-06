@@ -22,6 +22,27 @@ export const buildJobMessage = (job) =>
     .filter((l) => l !== false && l != null && l !== undefined)
     .join("\n");
 
+// Login details for a new partner, or after an admin reset. The partner is asked to
+// choose their own password the first time they log in.
+export const buildCredentialsMessage = ({ userName, temporaryPassword }) =>
+  [
+    "🔐 *PickItUp login details*",
+    "-----------------------------",
+    `👤 *Username:* ${userName}`,
+    `🔑 *Temporary password:* ${temporaryPassword}`,
+    "",
+    `🔗 *Login:* ${APP_URL}`,
+    "You will be asked to set your own password the first time you log in.",
+  ].join("\n");
+
+export const openWhatsAppText = (phone, text) => {
+  const number = toWaNumber(phone);
+  if (!number) return false;
+  const url = `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+  window.open(url, "_blank", "noopener,noreferrer");
+  return true;
+};
+
 export const openWhatsApp = (partnerPhone, job) => {
   const number = toWaNumber(partnerPhone);
   if (!number) return false;

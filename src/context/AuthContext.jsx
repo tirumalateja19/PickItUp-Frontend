@@ -22,6 +22,19 @@ export function AuthProvider({ children }) {
     checkSession();
   }, []);
 
+  // re-reads the signed-in person from the server (e.g. after the password change)
+  const refresh = async () => {
+    try {
+      const response = await api.get("/api/auth/me");
+      setUser(response.data.user);
+      return response.data.user;
+    } catch (error) {
+      console.error(error);
+      setUser(null);
+      return null;
+    }
+  };
+
   const loginAdmin = async (credentials) => {
     const response = await api.post("/api/admin/login", credentials);
     setUser(response.data.user);
@@ -50,6 +63,7 @@ export function AuthProvider({ children }) {
     loginAdmin,
     loginPartner,
     logout,
+    refresh,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -9,20 +9,21 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../api/axios";
+import TemporaryPasswordCard from "./TemporaryPasswordCard";
 
 const initialForm = {
   userName: "",
-  password: "",
-  confirmPassword: "",
+  password: "", // optional: left empty, the server generates a temporary password
   contactNumber: "",
 };
 
 const CreatePartner = () => {
   const [formData, setFormData] = useState(initialForm);
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  // set after creating: the temporary password is shown once, then forgotten
+  const [created, setCreated] = useState(null);
 
   const handleChange = (e) => {
     setFormData((prev) => ({
@@ -36,27 +37,26 @@ const CreatePartner = () => {
     setFormData(initialForm);
     setError("");
     setShowPassword(false);
-    setShowConfirmPassword(false);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
 
     setSubmitting(true);
 
     try {
       const { data } = await api.post("/api/admin/create-partner", {
         userName: formData.userName,
-        password: formData.password,
+        password: formData.password || undefined,
         contactNumber: formData.contactNumber,
       });
 
-      toast.success(data.message || "Partner created successfully");
+      toast.success("Partner created");
+      setCreated({
+        userName: data.partner.userName,
+        contactNumber: data.partner.contactNumber,
+        temporaryPassword: data.temporaryPassword,
+      });
       resetForm();
     } catch (err) {
       setError(err?.response?.data?.message || "Failed to create partner");
@@ -65,13 +65,25 @@ const CreatePartner = () => {
     }
   };
 
-  const passwordsMatch =
-    formData.confirmPassword &&
-    formData.password === formData.confirmPassword;
-
-  const passwordsDontMatch =
-    formData.confirmPassword &&
-    formData.password !== formData.confirmPassword;
+  if (created) {
+    return (
+      <div className="mt-12 flex justify-center px-4">
+        <div className="w-full max-w-md space-y-5 rounded-2xl border border-gray-200 bg-white p-8 shadow-lg">
+          <h2 className="text-center text-3xl font-bold text-gray-800">
+            Partner Created
+          </h2>
+          <TemporaryPasswordCard {...created} />
+          <button
+            type="button"
+            onClick={() => setCreated(null)}
+            className="w-full rounded-lg border border-gray-300 bg-white py-3 font-semibold text-gray-700 transition hover:bg-gray-100"
+          >
+            Create another partner
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mt-12 flex justify-center px-4">
@@ -111,7 +123,7 @@ const CreatePartner = () => {
 
           <div>
             <label className="mb-2 block text-sm font-medium text-gray-700">
-              Password
+              Temporary Password (optional)
             </label>
             <div className="relative">
               <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
@@ -120,10 +132,9 @@ const CreatePartner = () => {
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
-                required
-                placeholder="Enter password"
+                placeholder="Leave empty to generate one"
                 minLength={8}
-                // pattern="(?=.*\\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                autoComplete="new-password"
                 className="w-full rounded-lg border border-gray-300 py-3 pl-11 pr-11 outline-none transition focus:border-black"
               />
               <button
@@ -134,39 +145,10 @@ const CreatePartner = () => {
                 {showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
               </button>
             </div>
-          </div>
-
-          <div>
-            <label className="mb-2 block text-sm font-medium text-gray-700">
-              Confirm Password
-            </label>
-            <div className="relative">
-              <Lock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" />
-              <input
-                type={showConfirmPassword ? "text" : "password"}
-                name="confirmPassword"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                required
-                placeholder="Confirm password"
-                className="w-full rounded-lg border border-gray-300 py-3 pl-11 pr-11 outline-none transition focus:border-black"
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword((p) => !p)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-black"
-              >
-                {showConfirmPassword ? <EyeOff size={18}/> : <Eye size={18}/>}
-              </button>
-            </div>
-
-            {passwordsMatch && (
-              <p className="mt-2 text-sm text-green-600">✓ Passwords match</p>
-            )}
-
-            {passwordsDontMatch && (
-              <p className="mt-2 text-sm text-red-500">✗ Passwords do not match</p>
-            )}
+            <p className="mt-2 text-xs text-gray-500">
+              The partner must change it at first login. If you type one, use
+              8+ characters with upper and lower case, a number and a symbol.
+            </p>
           </div>
 
           <div>

@@ -1,7 +1,9 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { useNavigate } from "react-router";
 import api from "../api/axios";
+import { useAuth } from "../context/useAuth";
 
 const initialForm = {
   oldPassword: "",
@@ -10,6 +12,11 @@ const initialForm = {
 };
 
 const ChangePassword = () => {
+  const { user, refresh, logout } = useAuth();
+  const navigate = useNavigate();
+  // true while the person is still using a temporary password given by an admin
+  const forced = Boolean(user?.mustChangePassword);
+
   const [formData, setFormData] = useState(initialForm);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -118,6 +125,15 @@ const ChangePassword = () => {
 
       toast.success(data.message || "Password updated successfully");
       resetForm();
+
+      if (forced) {
+        // the server has cleared the temporary-password flag; read it again and go on
+        const refreshed = await refresh();
+        navigate(
+          refreshed?.role === "admin" ? "/admin/dashboard" : "/partner/dashboard",
+          { replace: true },
+        );
+      }
     } catch (err) {
       setError(
         err?.response?.data?.message ||
@@ -133,8 +149,14 @@ const ChangePassword = () => {
       <div className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-8 shadow-lg">
 
         <h2 className="mb-6 text-center text-3xl font-bold text-gray-800">
-          Change Password
+          {forced ? "Set a New Password" : "Change Password"}
         </h2>
+
+        {forced && (
+          <div className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            You are using a temporary password. Choose a new one to continue.
+          </div>
+        )}
 
         {error && (
           <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
@@ -150,7 +172,7 @@ const ChangePassword = () => {
 
           <div>
             <label className="mb-2 block text-sm font-medium text-gray-700">
-              Current Password
+              {forced ? "Temporary Password" : "Current Password"}
             </label>
 
             <div className="relative">
@@ -164,9 +186,8 @@ const ChangePassword = () => {
                 value={formData.oldPassword}
                 onChange={handleChange}
                 required
-                minLength={8}
-                placeholder="Current password"
-                pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                autoComplete="current-password"
+                placeholder={forced ? "Temporary password" : "Current password"}
                 className="w-full rounded-lg border border-gray-300 py-3 px-4 pr-11 outline-none transition focus:border-black"
               />
 
@@ -205,8 +226,10 @@ const ChangePassword = () => {
                 onChange={handleChange}
                 required
                 minLength={8}
+                autoComplete="new-password"
                 placeholder="New password"
-                pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}"
+                title="At least 8 characters with an upper-case letter, a lower-case letter, a number and a symbol"
                 className="w-full rounded-lg border border-gray-300 py-3 px-4 pr-11 outline-none transition focus:border-black"
               />
 
@@ -224,6 +247,11 @@ const ChangePassword = () => {
                 )}
               </button>
             </div>
+
+            <p className="mt-2 text-xs text-gray-500">
+              At least 8 characters with an upper-case letter, a lower-case
+              letter, a number and a symbol.
+            </p>
 
             {strength && (
               <div className="mt-3">
@@ -331,6 +359,16 @@ const ChangePassword = () => {
             </button>
 
           </div>
+
+          {forced && (
+            <button
+              type="button"
+              onClick={() => logout()}
+              className="w-full text-center text-sm font-semibold text-gray-600 hover:text-black"
+            >
+              Sign out
+            </button>
+          )}
         </form>
       </div>
     </div>

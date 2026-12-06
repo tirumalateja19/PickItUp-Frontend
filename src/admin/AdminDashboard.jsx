@@ -279,7 +279,7 @@ const AdminDashboard = () => {
           type="button"
           onClick={handleExport}
           disabled={exporting}
-          title="Download the jobs matching the current filters as a CSV file"
+          title="Download the jobs matching the current filters as a CSV file (archived jobs included)"
           className="col-span-2 flex items-center justify-center gap-2 px-4 py-2 rounded-full border border-gray-300 bg-white text-sm text-gray-700 hover:bg-gray-50 transition disabled:opacity-50 sm:col-span-1 sm:ml-auto"
         >
           {exporting ? (

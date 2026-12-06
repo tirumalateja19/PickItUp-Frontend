@@ -212,7 +212,7 @@ const Login = () => {
                     onChange={(e) => setUserName(e.target.value)}
                     required
                     placeholder="Username"
-                    pattern="[A-Za-z][A-Za-z0-9\-]*"
+                    pattern="[A-Za-z][A-Za-z0-9\- ]*"
                     minLength="3"
                     maxLength="30"
                     title="Only letters, numbers or dash"

@@ -23,7 +23,7 @@ const LOCK_REASONS = [
 const STATUS_OPTIONS = [
   { value: "PickedUp", label: "Picked Up" },
   { value: "AtOffice", label: "At Office" },
-  { value: "Dispatched", label: "Dispatched" },
+  // "Dispatched" is set by the Shipment section only (tracking ID + payment needed)
 ];
 
 // Jobs can only be (re)assigned before pickup

@@ -13,8 +13,9 @@ import {
 } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../api/axios";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import { openWhatsApp } from "../utils/whatsapp";
+import CustomerPicker from "./CustomerPicker";
 
 const JOBS_LIST_PATH = "/admin/dashboard";
 
@@ -29,8 +30,26 @@ const initialForm = {
   partnerId: "",
 };
 
+// the client part of the form, taken from a saved customer
+const clientFieldsOf = (c) => ({
+  clientName: c.name || "",
+  clientNumber: c.phone || "",
+  clientAddress: c.address || "",
+  clientCity: c.city || "",
+  mapLink: c.mapLink || "",
+});
+
 const CreateJob = () => {
-  const [formData, setFormData] = useState(initialForm);
+  const location = useLocation();
+  // set when the admin came from the Customers page ("New job")
+  const startCustomer = location.state?.customer;
+
+  const [formData, setFormData] = useState(() =>
+    startCustomer
+      ? { ...initialForm, ...clientFieldsOf(startCustomer) }
+      : initialForm,
+  );
+  const [filledFrom, setFilledFrom] = useState(startCustomer?.name || "");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [partners, setPartners] = useState([]);
@@ -59,7 +78,14 @@ const CreateJob = () => {
 
   const resetForm = () => {
     setFormData(initialForm);
+    setFilledFrom("");
     setError("");
+  };
+
+  const handleSelectCustomer = (customer) => {
+    setFormData((prev) => ({ ...prev, ...clientFieldsOf(customer) }));
+    setFilledFrom(customer.name);
+    if (error) setError("");
   };
 
   const handleSubmit = async (e) => {
@@ -151,6 +177,17 @@ const CreateJob = () => {
             {error}
           </div>
         )}
+
+        <div className="mb-5">
+          <CustomerPicker onSelect={handleSelectCustomer} />
+          {filledFrom && (
+            <p className="mt-2 text-sm text-green-700">
+              Details filled from saved customer{" "}
+              <span className="font-semibold capitalize">{filledFrom}</span>.
+              Check them, then add the weight, network and partner.
+            </p>
+          )}
+        </div>
 
         <form onSubmit={handleSubmit} className="grid gap-5 md:grid-cols-3">
           {fields.map(({ icon: Icon, label, ...field }) => (

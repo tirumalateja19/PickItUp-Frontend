@@ -18,6 +18,7 @@ import PartnerStats from "./partner/PartnerStats.jsx";
 import AdminStats from "./admin/AdminStats.jsx";
 import CreateAdmin from "./admin/CreateAdmin.jsx";
 import EditJob from "./admin/EditJob.jsx";
+import Customers from "./jobs/Customers.jsx";
 
 const App = () => {
   return (
@@ -33,6 +34,7 @@ const App = () => {
             <Route path="/admin/dashboard" element={<AdminDashboard />} />
             <Route path="/admin/jobs/:id/edit" element={<EditJob />}></Route>
             <Route path="/admin/partners" element={<Partners />}></Route>
+            <Route path="/admin/customers" element={<Customers />}></Route>
             <Route
               path="/admin/jobs/create-job"
               element={<CreateJob />}
@@ -66,6 +68,7 @@ const App = () => {
               path="/partner/jobs/:id"
               element={<PartnerJobDetail />}
             ></Route>
+            <Route path="/partner/customers" element={<Customers />} />
             <Route path="/partner/stats" element={<PartnerStats />} />
           </Route>
         </Route>

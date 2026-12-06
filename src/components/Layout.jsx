@@ -13,6 +13,7 @@ import {
   Package,
   PackagePlus,
   UserCog,
+  Contact,
 } from "lucide-react";
 import { useAuth } from "../context/useAuth";
 
@@ -20,6 +21,7 @@ const ADMIN_LINKS = [
   { to: "/admin/dashboard", label: "Jobs", icon: Package },
   { to: "/admin/jobs/create-job", label: "Create Job", icon: PackagePlus },
   { to: "/admin/partners", label: "Partners", icon: Users },
+  { to: "/admin/customers", label: "Customers", icon: Contact },
   { to: "/admin/jobs/create-partner", label: "Create Partner", icon: UserPlus },
   { to: "/admin/stats", label: "Stats", icon: ChartNoAxesCombined },
   { to: "/admin/audit-logs", label: "Audit Logs", icon: History },
@@ -27,6 +29,7 @@ const ADMIN_LINKS = [
 ];
 const PARTNER_LINKS = [
   { to: "/partner/dashboard", label: "My Jobs", icon: Package },
+  { to: "/partner/customers", label: "Customers", icon: Contact },
   { to: "/partner/stats", label: "Stats", icon: ChartNoAxesCombined },
 ];
 

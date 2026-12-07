@@ -14,6 +14,7 @@ const ACTION_LABELS = {
   jobUnlocked: "Job unlocked",
   itemsEdited: "Items edited",
   jobDispatched: "Job dispatched",
+  networkChanged: "Network changed",
 };
 
 const MONTHS = [

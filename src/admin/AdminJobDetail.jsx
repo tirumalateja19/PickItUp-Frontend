@@ -386,12 +386,28 @@ const AdminJobDetail = () => {
                       className="p-2 rounded-lg border border-gray-300 bg-white text-sm w-full"
                     >
                       <option value="">Select a reason</option>
-                      {LOCK_REASONS.map((r) => (
-                        <option key={r.value} value={r.value}>
-                          {r.label}
-                        </option>
-                      ))}
+                      {LOCK_REASONS.map((r) => {
+                        // "Dispatched" needs the AWB, which is recorded when the job is dispatched
+                        const needsAwb =
+                          r.value === "dispatched" &&
+                          jobData.status !== "Dispatched";
+                        return (
+                          <option
+                            key={r.value}
+                            value={r.value}
+                            disabled={needsAwb}
+                          >
+                            {needsAwb ? `${r.label} (needs AWB)` : r.label}
+                          </option>
+                        );
+                      })}
                     </select>
+                    {jobData.status !== "Dispatched" && (
+                      <p className="text-xs text-gray-500">
+                        To lock as Dispatched, record the AWB in the Shipment
+                        section first.
+                      </p>
+                    )}
                     <button
                       onClick={handleLock}
                       disabled={lockingOrUnlocking || !lockReason}

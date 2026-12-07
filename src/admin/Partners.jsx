@@ -10,6 +10,7 @@ import {
   Loader2,
   Briefcase,
   KeyRound,
+  Trash2,
   X,
 } from "lucide-react";
 import api from "../api/axios";
@@ -35,6 +36,8 @@ const AdminPartners = () => {
   const [search, setSearch] = useState("");
   const [confirmDeactivateId, setConfirmDeactivateId] = useState(null);
   const [confirmResetId, setConfirmResetId] = useState(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
   const [resettingId, setResettingId] = useState(null);
   // the new temporary password, shown once in a popup
   const [resetResult, setResetResult] = useState(null);
@@ -69,11 +72,35 @@ const AdminPartners = () => {
     );
   }, [partners, search]);
 
+  const handleDelete = async (partner) => {
+    // Asks for confirmation first: deleting cannot be undone.
+    if (confirmDeleteId !== partner._id) {
+      setConfirmDeleteId(partner._id);
+      setConfirmDeactivateId(null);
+      setConfirmResetId(null);
+      return;
+    }
+
+    setDeletingId(partner._id);
+    setConfirmDeleteId(null);
+
+    try {
+      const { data } = await api.delete(`/api/admin/partners/${partner._id}`);
+      setPartners((prev) => prev.filter((p) => p._id !== partner._id));
+      toast.success(data.message || "Partner deleted");
+    } catch (err) {
+      toast.error(err?.response?.data?.message || "Could not delete partner");
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   const handleReset = async (partner) => {
     // Asks for confirmation first: it signs the partner out everywhere.
     if (confirmResetId !== partner._id) {
       setConfirmResetId(partner._id);
       setConfirmDeactivateId(null);
+      setConfirmDeleteId(null);
       return;
     }
 
@@ -294,6 +321,40 @@ const AdminPartners = () => {
                         <Power size={16} />
                         {partner.isDeactivated ? "Activate" : "Deactivate"}
                       </>
+                    )}
+                  </button>
+                )}
+
+                {confirmDeleteId === partner._id ? (
+                  <div className="flex w-full items-center gap-2 sm:w-auto">
+                    <span className="flex-1 text-xs text-red-700 sm:flex-none">
+                      Delete permanently?
+                    </span>
+                    <button
+                      onClick={() => handleDelete(partner)}
+                      className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700"
+                    >
+                      Yes, delete
+                    </button>
+                    <button
+                      onClick={() => setConfirmDeleteId(null)}
+                      className="rounded-lg bg-gray-200 px-3 py-1.5 text-xs font-semibold text-black transition hover:bg-gray-300"
+                    >
+                      No
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => handleDelete(partner)}
+                    disabled={deletingId === partner._id}
+                    aria-label={`Delete ${partner.userName}`}
+                    title="Delete partner"
+                    className="flex items-center justify-center rounded-lg border border-red-200 px-3 py-1.5 text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+                  >
+                    {deletingId === partner._id ? (
+                      <Loader2 size={16} className="animate-spin" />
+                    ) : (
+                      <Trash2 size={16} />
                     )}
                   </button>
                 )}

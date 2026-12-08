@@ -317,7 +317,11 @@ const AdminJobDetail = () => {
             title="Photos"
             subtitle="ID proof, waybill, packed box and more"
           >
-            <PhotoUpload jobId={id} locked={jobData.locked} />
+            <PhotoUpload
+              jobId={id}
+              locked={jobData.locked}
+              purgedAt={jobData.photosPurgedAt}
+            />
           </SectionCard>
 
           <SectionCard

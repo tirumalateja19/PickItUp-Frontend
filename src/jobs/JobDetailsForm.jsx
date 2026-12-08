@@ -4,6 +4,7 @@ import api from "../api/axios";
 import ItemNameInput from "./ItemNameInput";
 import PaymentSection from "./PaymentSection";
 import SectionCard from "./SectionCard";
+import PhotoUpload from "./PhotoUpload";
 
 const PACKING_OPTIONS = [
   { value: "packed_at_source", label: "Packed at client" },
@@ -293,7 +294,7 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
       <SectionCard
         step={1}
         title="Receiver Details"
-        subtitle="Who the parcel is going to"
+        subtitle="Who the parcel is going to. Fill this in, or upload a photo of the details instead."
       >
         <form onSubmit={handleSaveReceiver} className="flex flex-col gap-2">
           <div className="flex gap-2">
@@ -302,7 +303,6 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
                 type="text"
                 placeholder="Receiver Name"
                 value={receiverName}
-                required
                 onChange={(e) => setReceiverName(e.target.value)}
                 className={inputClass}
               />
@@ -312,7 +312,6 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
                 type="text"
                 placeholder="Receiver Number"
                 value={receiverNumber}
-                required
                 onChange={(e) => setReceiverNumber(e.target.value)}
                 className={inputClass}
               />
@@ -322,7 +321,6 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
             type="text"
             placeholder="Receiver Address"
             value={receiverAddress}
-            required
             onChange={(e) => setReceiverAddress(e.target.value)}
             className={inputClass}
           />
@@ -332,7 +330,6 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
                 type="text"
                 placeholder="City"
                 value={receiverCity}
-                required
                 onChange={(e) => setReceiverCity(e.target.value)}
                 className={inputClass}
               />
@@ -342,7 +339,6 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
                 type="text"
                 placeholder="Country"
                 value={receiverCountry}
-                required
                 onChange={(e) => setReceiverCountry(e.target.value)}
                 className={inputClass}
               />
@@ -365,6 +361,22 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
             {savingReceiver ? "Saving..." : "Save Receiver Details"}
           </button>
         </form>
+
+        <div className="mt-5 border-t border-gray-200 pt-4">
+          <p className="mb-1 text-sm font-medium text-gray-700">
+            Or upload the receiver details as a photo
+          </p>
+          <p className="mb-3 text-xs text-gray-500">
+            For example a photo of the receiver's address on paper. Either the
+            form above or a photo is enough to generate the POD slip.
+          </p>
+          <PhotoUpload
+            jobId={jobId}
+            locked={jobData.locked}
+            purgedAt={jobData.photosPurgedAt}
+            fixedLabel="receiver_details"
+          />
+        </div>
       </SectionCard>
 
       {/* 2. PACKAGE INFO */}

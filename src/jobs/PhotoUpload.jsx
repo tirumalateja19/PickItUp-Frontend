@@ -12,12 +12,31 @@ const LABEL_OPTIONS = [
   { value: "item_evidence", label: "Item Evidence" },
 ];
 
-const LABEL_LOOKUP = LABEL_OPTIONS.reduce((acc, opt) => {
-  acc[opt.value] = opt.label;
-  return acc;
-}, {});
+// receiver_details is not in the dropdown: it is uploaded from the Receiver Details
+// section (fixedLabel) and shown there.
+const LABEL_LOOKUP = LABEL_OPTIONS.reduce(
+  (acc, opt) => {
+    acc[opt.value] = opt.label;
+    return acc;
+  },
+  { receiver_details: "Receiver Details" },
+);
 
-const PhotoUpload = ({ jobId, locked = false }) => {
+const formatDay = (value) =>
+  new Date(value).toLocaleDateString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+
+// fixedLabel: only photos with that label, uploaded with that label (no dropdown).
+// purgedAt: the photos were deleted after dispatch, so nothing can be added.
+const PhotoUpload = ({
+  jobId,
+  locked = false,
+  fixedLabel = "",
+  purgedAt = null,
+}) => {
   const [label, setLabel] = useState("");
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
@@ -45,7 +64,8 @@ const PhotoUpload = ({ jobId, locked = false }) => {
 
   const handleUpload = async (e) => {
     e.preventDefault();
-    if (!label) {
+    const uploadLabel = fixedLabel || label;
+    if (!uploadLabel) {
       toast.error("Pick a label first");
       return;
     }
@@ -56,7 +76,7 @@ const PhotoUpload = ({ jobId, locked = false }) => {
 
     const formData = new FormData();
     formData.append("photo", file);
-    formData.append("label", label);
+    formData.append("label", uploadLabel);
 
     setUploading(true);
     try {
@@ -92,8 +112,14 @@ const PhotoUpload = ({ jobId, locked = false }) => {
     }
   };
 
-  // payment proofs are managed in the Payment section, not in this grid
-  const visiblePhotos = photos.filter((p) => p.label !== "payment_proof");
+  // Payment proofs are managed in the Payment section and receiver photos in the
+  // Receiver Details section, so the main grid leaves both out.
+  const visiblePhotos = fixedLabel
+    ? photos.filter((p) => p.label === fixedLabel)
+    : photos.filter(
+        (p) => p.label !== "payment_proof" && p.label !== "receiver_details",
+      );
+  const canUpload = !locked && !purgedAt;
 
   const grouped = visiblePhotos.reduce((acc, photo) => {
     (acc[photo.label] = acc[photo.label] || []).push(photo);
@@ -102,20 +128,22 @@ const PhotoUpload = ({ jobId, locked = false }) => {
 
   return (
     <div>
-      {!locked && (
+      {canUpload && (
         <form onSubmit={handleUpload} className="flex flex-col gap-3">
-          <select
-            value={label}
-            onChange={(e) => setLabel(e.target.value)}
-            className="p-2 rounded-lg border border-gray-300 text-sm w-full"
-          >
-            <option value="">Select label</option>
-            {LABEL_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+          {!fixedLabel && (
+            <select
+              value={label}
+              onChange={(e) => setLabel(e.target.value)}
+              className="p-2 rounded-lg border border-gray-300 text-sm w-full"
+            >
+              <option value="">Select label</option>
+              {LABEL_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          )}
 
           <PhotoPicker file={file} onChange={setFile} disabled={uploading} />
 
@@ -129,10 +157,17 @@ const PhotoUpload = ({ jobId, locked = false }) => {
         </form>
       )}
 
-      {locked && (
+      {purgedAt ? (
         <p className="text-sm text-gray-500 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
-          Job is locked — photos can no longer be added or removed.
+          The photos were deleted on {formatDay(purgedAt)}, after dispatch. The
+          POD slip PDF still has them.
         </p>
+      ) : (
+        locked && (
+          <p className="text-sm text-gray-500 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
+            Job is locked — photos can no longer be added or removed.
+          </p>
+        )
       )}
 
       {/* Gallery */}
@@ -143,8 +178,10 @@ const PhotoUpload = ({ jobId, locked = false }) => {
           </div>
         )}
 
-        {!photosLoading && visiblePhotos.length === 0 && (
-          <p className="text-sm text-gray-400">No photos uploaded yet.</p>
+        {!photosLoading && visiblePhotos.length === 0 && !purgedAt && (
+          <p className="text-sm text-gray-400">
+            {fixedLabel ? "No photo uploaded yet." : "No photos uploaded yet."}
+          </p>
         )}
 
         {!photosLoading &&

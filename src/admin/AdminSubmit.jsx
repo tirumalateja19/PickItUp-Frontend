@@ -140,7 +140,7 @@ const AdminSubmit = ({ jobData, jobId, setJobData }) => {
   return (
     <div>
       <p className="text-xs text-gray-500 mb-3">
-        Save the receiver details, package info and payment first.
+        Save the receiver details (or upload them as a photo), package info and payment first.
       </p>
 
       {jobData.podSlipGenerated && (

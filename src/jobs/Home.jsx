@@ -54,6 +54,14 @@ const statsFor = (role, summary) => {
       warn: summary.awaitingPayment > 0,
     });
   }
+  // admin: questions waiting for a reply; partner: replies waiting for them
+  const questions = summary.questions ?? 0;
+  items.push({
+    label: role === "admin" ? "Questions to answer" : "Replies received",
+    value: questions,
+    to: `/${role}/questions?status=${role === "admin" ? "open" : "answered"}`,
+    warn: questions > 0,
+  });
   items.push({
     label: "Dispatched",
     value: byStatus.Dispatched,

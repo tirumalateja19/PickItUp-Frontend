@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { Copy, ExternalLink, Loader2, MessageCircle } from "lucide-react";
 import api from "../api/axios";
+import { buildTrackingMessage, trackingUrl } from "../utils/tracking";
+import { openWhatsAppText } from "../utils/whatsapp";
 
 const NETWORKS = ["DHL", "UPS", "FedEx", "DPD"];
 
@@ -16,6 +19,53 @@ const Shipment = ({ jobData, jobId, setJobData }) => {
   const [networkName, setNetworkName] = useState("");
   const [changing, setChanging] = useState(false);
   const [recording, setRecording] = useState(false);
+  // the recorded shipment (network + tracking ID), loaded once the job is dispatched
+  const [shipment, setShipment] = useState(null);
+
+  const dispatched = jobData.status === "Dispatched";
+  // dispatching rebuilds the POD slip with the tracking details; wait for it to finish
+  const slipUpdating = dispatched && jobData.podSlipStatus === "pending";
+
+  useEffect(() => {
+    if (!dispatched) return;
+    let ignore = false;
+    const load = async () => {
+      try {
+        const { data } = await api.get(`/api/jobs/${jobId}/shipment`);
+        if (!ignore) setShipment(data.shipment);
+      } catch {
+        // the tracking details are a convenience; the dispatch itself is already done
+      }
+    };
+    load();
+    return () => {
+      ignore = true;
+    };
+  }, [dispatched, jobId]);
+
+  useEffect(() => {
+    if (!slipUpdating) return;
+    let tries = 0;
+    const timer = setInterval(async () => {
+      tries += 1;
+      try {
+        const { data } = await api.get(`/api/jobs/${jobId}`);
+        const status = data.jobData.podSlipStatus;
+        if (status !== "pending") {
+          setJobData(data.jobData);
+          if (status === "failed") {
+            toast.error("Could not update the POD slip. The earlier one is still available.");
+          } else {
+            toast.success("POD slip updated with the tracking details");
+          }
+        }
+      } catch {
+        // try again on the next tick
+      }
+      if (tries >= 20) clearInterval(timer);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [slipUpdating, jobId, setJobData]);
 
   const isPaid = jobData.paymentStatus === "paid";
   const currentNetwork = jobData.networkName || "";
@@ -48,7 +98,7 @@ const Shipment = ({ jobData, jobId, setJobData }) => {
     }
   };
 
-  if (!jobData.podSlipGenerated) {
+  if (!jobData.podSlipGenerated && !dispatched) {
     return (
       <p className="text-sm text-gray-500">
         Generate the pod slip first, then record the shipment here.
@@ -56,12 +106,88 @@ const Shipment = ({ jobData, jobId, setJobData }) => {
     );
   }
 
-  if (jobData.status === "Dispatched") {
+  if (dispatched) {
+    const network = shipment?.networkName || currentNetwork;
+    const link = shipment ? trackingUrl(network, shipment.trackingId) : null;
+
+    const copyId = async () => {
+      try {
+        await navigator.clipboard.writeText(shipment.trackingId);
+        toast.success("Tracking ID copied");
+      } catch {
+        toast.error("Could not copy. Select the ID and copy it by hand.");
+      }
+    };
+
+    const shareOnWhatsApp = () => {
+      const opened = openWhatsAppText(
+        jobData.clientNumber,
+        buildTrackingMessage({
+          clientName: jobData.clientName,
+          networkName: network,
+          trackingId: shipment.trackingId,
+        }),
+      );
+      if (!opened) toast.error("This customer has no valid phone number");
+    };
+
     return (
-      <p className="text-sm text-gray-600">
-        Job has been dispatched
-        {currentNetwork ? ` via ${currentNetwork}` : ""}.
-      </p>
+      <div className="flex flex-col gap-3">
+        <p className="text-sm text-gray-600">
+          Job has been dispatched{network ? ` via ${network}` : ""}.
+        </p>
+
+        {shipment && (
+          <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+            <p className="text-xs font-medium text-gray-500">Tracking ID (AWB)</p>
+            <p className="mt-1 break-all font-mono text-lg font-semibold text-black">
+              {shipment.trackingId}
+            </p>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              <button
+                type="button"
+                onClick={shareOnWhatsApp}
+                className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-green-600 text-sm font-semibold text-white transition hover:bg-green-700"
+              >
+                <MessageCircle size={16} />
+                Share on WhatsApp
+              </button>
+              <button
+                type="button"
+                onClick={copyId}
+                className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-black transition hover:bg-gray-50"
+              >
+                <Copy size={16} />
+                Copy ID
+              </button>
+              {link && (
+                <a
+                  href={link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white text-sm font-semibold text-black transition hover:bg-gray-50"
+                >
+                  <ExternalLink size={16} />
+                  Track
+                </a>
+              )}
+            </div>
+            {!link && (
+              <p className="mt-2 text-xs text-gray-500">
+                No direct link for {network || "this network"}; the message gives
+                the tracking ID only.
+              </p>
+            )}
+          </div>
+        )}
+
+        {slipUpdating && (
+          <p className="flex items-center gap-2 text-sm text-gray-500">
+            <Loader2 size={16} className="shrink-0 animate-spin" />
+            Updating the POD slip with the tracking details...
+          </p>
+        )}
+      </div>
     );
   }
 

@@ -8,6 +8,7 @@ import JobTimeline from "../jobs/JobTimeline";
 import JobSummary from "../jobs/JobSummary";
 import { ArrowLeft, Loader2, MapPin } from "lucide-react";
 import SectionCard from "../jobs/SectionCard";
+import QuestionsPanel from "../jobs/QuestionsPanel";
 
 const sectionClass = "border-t border-gray-200 pt-5";
 const PartnerJobDetail = () => {
@@ -75,6 +76,13 @@ const PartnerJobDetail = () => {
               </a>
             )}
           </div>
+
+          <SectionCard
+            title="Questions"
+            subtitle="Ask the admin if something is unclear"
+          >
+            <QuestionsPanel jobId={id} />
+          </SectionCard>
 
           <div className={sectionClass}>
             <JobDetailsForm

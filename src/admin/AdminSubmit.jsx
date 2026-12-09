@@ -129,7 +129,7 @@ const AdminSubmit = ({ jobData, jobId, setJobData }) => {
       }
     };
     fetchExisting();
-  }, [jobId, jobData.podSlipGenerated]);
+  }, [jobId, jobData.podSlipGenerated, jobData.podSlipStatus]);
 
   useEffect(() => {
     return () => {

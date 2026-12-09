@@ -15,6 +15,10 @@ const ACTION_LABELS = {
   itemsEdited: "Items edited",
   jobDispatched: "Job dispatched",
   networkChanged: "Network changed",
+  questionRaised: "Question raised",
+  questionReplied: "Question answered",
+  questionFollowUp: "Asked again",
+  questionResolved: "Question resolved",
 };
 
 const MONTHS = [

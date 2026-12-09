@@ -11,6 +11,7 @@ import JobSummary from "../jobs/JobSummary";
 import { ArrowLeft, Loader2, MessageCircle, Pencil } from "lucide-react";
 import CancelJob from "../jobs/CancelJob";
 import SectionCard from "../jobs/SectionCard";
+import QuestionsPanel from "../jobs/QuestionsPanel";
 import { openWhatsApp } from "../utils/whatsapp";
 
 const LOCK_REASONS = [
@@ -301,6 +302,13 @@ const AdminJobDetail = () => {
               </div>
             )}
           </div>
+
+          <SectionCard
+            title="Questions"
+            subtitle="Questions from the partner about this job"
+          >
+            <QuestionsPanel jobId={id} />
+          </SectionCard>
 
           <div className={sectionClass}>
             <JobDetailsForm

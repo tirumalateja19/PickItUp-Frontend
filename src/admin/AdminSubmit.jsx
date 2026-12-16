@@ -152,11 +152,11 @@ const AdminSubmit = ({ jobData, jobId, setJobData }) => {
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3 max-sm:flex-col max-sm:items-stretch">
         <button
           onClick={handleSubmit}
           disabled={submitting}
-          className="text-sm px-4 py-2 rounded-lg bg-black text-white hover:bg-gray-800 transition disabled:opacity-50"
+          className="min-h-11 text-sm font-semibold px-4 rounded-lg bg-black text-white hover:bg-gray-800 transition disabled:opacity-50 max-sm:min-h-12 max-sm:w-full"
         >
           {submitting ? "Generating..." : "Generate pod slip"}
         </button>
@@ -165,7 +165,7 @@ const AdminSubmit = ({ jobData, jobId, setJobData }) => {
           <>
             <button
               onClick={handleDownloadPodSlip}
-              className="text-sm px-4 py-2 rounded-lg bg-gray-200 text-black hover:bg-gray-300 transition"
+              className="text-sm px-4 py-2 rounded-lg bg-gray-200 text-black hover:bg-gray-300 transition max-sm:min-h-12 max-sm:w-full max-sm:font-semibold"
             >
               Download pod slip
             </button>

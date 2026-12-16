@@ -112,7 +112,7 @@ const SharePodButton = ({ url, fileName: fileNameProp, job }) => {
         type="button"
         onClick={handleShare}
         disabled={preparing}
-        className="inline-flex items-center gap-1.5 text-sm px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition disabled:opacity-50 cursor-pointer"
+        className="inline-flex items-center gap-1.5 text-sm px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition disabled:opacity-50 cursor-pointer max-sm:min-h-12 max-sm:w-full max-sm:justify-center max-sm:font-semibold"
       >
         <MessageCircle className="size-4" />
         {preparing ? "Preparing..." : "Share on WhatsApp"}
@@ -123,7 +123,7 @@ const SharePodButton = ({ url, fileName: fileNameProp, job }) => {
         <button
           type="button"
           onClick={shareLink}
-          className="text-sm px-3 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition cursor-pointer"
+          className="text-sm px-3 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 transition cursor-pointer max-sm:min-h-12 max-sm:w-full max-sm:font-semibold"
         >
           Send link
         </button>

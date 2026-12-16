@@ -5,6 +5,7 @@ import ItemNameInput from "./ItemNameInput";
 import PaymentSection from "./PaymentSection";
 import SectionCard from "./SectionCard";
 import PhotoUpload from "./PhotoUpload";
+import Field from "../components/Field";
 
 const PACKING_OPTIONS = [
   { value: "packed_at_source", label: "Packed at client" },
@@ -260,8 +261,10 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
     }
   };
 
-  const inputClass = "p-2 rounded-lg border border-gray-300 text-sm w-full";
-  const itemInputClass = "p-2 rounded-lg border border-gray-300 text-sm";
+  const inputClass =
+    "min-h-11 px-3 py-2 rounded-lg border border-gray-300 text-base sm:text-sm w-full bg-white outline-none transition focus:border-black";
+  const itemInputClass =
+    "min-h-11 px-3 py-2 rounded-lg border border-gray-300 text-base sm:text-sm outline-none transition focus:border-black";
   const labelClass = "block text-xs font-medium text-gray-700 mb-1";
 
   const fmt = (n) =>
@@ -292,71 +295,85 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
     <div className="flex flex-col gap-6">
       {/* 1. RECEIVER DETAILS */}
       <SectionCard
+        id="sec-receiver"
         step={1}
         title="Receiver Details"
         subtitle="Who the parcel is going to. Fill this in, or upload a photo of the details instead."
       >
-        <form onSubmit={handleSaveReceiver} className="flex flex-col gap-2">
-          <div className="flex gap-2">
-            <div className="w-full">
+        <form onSubmit={handleSaveReceiver} className="flex flex-col gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Receiver name" htmlFor="receiverName">
               <input
+                id="receiverName"
                 type="text"
-                placeholder="Receiver Name"
+                autoComplete="off"
                 value={receiverName}
                 onChange={(e) => setReceiverName(e.target.value)}
                 className={inputClass}
               />
-            </div>
-            <div className="w-full">
+            </Field>
+            <Field label="Phone number" htmlFor="receiverNumber">
               <input
-                type="text"
-                placeholder="Receiver Number"
+                id="receiverNumber"
+                type="tel"
+                inputMode="tel"
+                autoComplete="off"
                 value={receiverNumber}
                 onChange={(e) => setReceiverNumber(e.target.value)}
                 className={inputClass}
               />
-            </div>
+            </Field>
           </div>
-          <input
-            type="text"
-            placeholder="Receiver Address"
-            value={receiverAddress}
-            onChange={(e) => setReceiverAddress(e.target.value)}
-            className={inputClass}
-          />
-          <div className="flex gap-2">
-            <div className="w-full">
+          <Field label="Address" htmlFor="receiverAddress">
+            <input
+              id="receiverAddress"
+              type="text"
+              autoComplete="off"
+              value={receiverAddress}
+              onChange={(e) => setReceiverAddress(e.target.value)}
+              className={inputClass}
+            />
+          </Field>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <Field
+              label="City"
+              htmlFor="receiverCity"
+              className="col-span-2 sm:col-span-1"
+            >
               <input
+                id="receiverCity"
                 type="text"
-                placeholder="City"
+                autoComplete="off"
                 value={receiverCity}
                 onChange={(e) => setReceiverCity(e.target.value)}
                 className={inputClass}
               />
-            </div>
-            <div className="w-full">
+            </Field>
+            <Field label="Country" htmlFor="receiverCountry">
               <input
+                id="receiverCountry"
                 type="text"
-                placeholder="Country"
+                autoComplete="off"
                 value={receiverCountry}
                 onChange={(e) => setReceiverCountry(e.target.value)}
                 className={inputClass}
               />
-            </div>
-            <div className="w-full">
+            </Field>
+            <Field label="Zip / postal code" htmlFor="receiverZipCode">
               <input
+                id="receiverZipCode"
                 type="text"
-                placeholder="Zip Code"
+                autoComplete="off"
                 value={receiverZipCode}
                 onChange={(e) => setReceiverZipCode(e.target.value)}
                 className={inputClass}
               />
-            </div>
+            </Field>
           </div>
           <button
             type="submit"
             disabled={savingReceiver}
-            className="self-start mt-1 text-sm px-4 py-1.5 rounded-lg bg-black text-white hover:bg-gray-800 transition disabled:opacity-50"
+            className="min-h-12 w-full rounded-lg bg-black px-5 text-sm font-semibold text-white transition hover:bg-gray-800 disabled:opacity-50 sm:w-auto sm:self-start"
           >
             {savingReceiver ? "Saving..." : "Save Receiver Details"}
           </button>
@@ -381,6 +398,7 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
 
       {/* 2. PACKAGE INFO */}
       <SectionCard
+        id="sec-package"
         step={2}
         title="Package Info"
         subtitle="Boxes, their items and weights"
@@ -408,7 +426,7 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
                       onChange={(e) =>
                         updatePackageField(index, "unit", e.target.value)
                       }
-                      className="p-1.5 rounded-lg border border-gray-300 text-xs bg-white"
+                      className="min-h-10 px-2 rounded-lg border border-gray-300 text-sm bg-white"
                     >
                       <option value="cm">Centimeter</option>
                       <option value="in">Inch</option>
@@ -417,7 +435,7 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
                       <button
                         type="button"
                         onClick={() => removePackage(pkg._id)}
-                        className="text-xs px-2 py-1 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 transition"
+                        className="min-h-10 text-xs font-medium px-3 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 transition"
                       >
                         Remove
                       </button>
@@ -451,11 +469,17 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
                 </div>
 
                 <div className="flex gap-2 mt-2">
-                  <span className="flex-1 text-xs bg-white border border-gray-200 rounded px-2 py-1.5">
-                    Vol. Weight: <strong>{fmt(calc?.volWeight)} kg</strong>
+                  <span className="flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2">
+                    <span className="block text-[11px] text-gray-500">
+                      Volumetric weight
+                    </span>
+                    <strong className="text-sm">{fmt(calc?.volWeight)} kg</strong>
                   </span>
-                  <span className="flex-1 text-xs font-medium text-black bg-gray-200 rounded px-2 py-1.5">
-                    Charge Weight: <strong>{fmt(calc?.weight)} kg</strong>
+                  <span className="flex-1 rounded-lg bg-gray-200 px-3 py-2">
+                    <span className="block text-[11px] text-gray-600">
+                      Charge weight
+                    </span>
+                    <strong className="text-sm text-black">{fmt(calc?.weight)} kg</strong>
                   </span>
                 </div>
 
@@ -470,7 +494,7 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
                         key={it.key}
                         className="flex flex-wrap items-center gap-2"
                       >
-                        <div className="w-40">
+                        <div className="w-full sm:w-40">
                           <ItemNameInput
                             value={it.itemName}
                             onChange={(v) =>
@@ -500,9 +524,10 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
                           }
                           className={`${itemInputClass} w-20 bg-white`}
                         />
-                        <label className="flex items-center gap-1.5 text-sm text-gray-600">
+                        <label className="flex min-h-11 items-center gap-2 text-sm text-gray-600">
                           <input
                             type="checkbox"
+                            className="size-5 accent-black"
                             checked={it.fragile}
                             onChange={(e) =>
                               updateItem(
@@ -519,7 +544,7 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
                           <button
                             type="button"
                             onClick={() => removeItem(index, it.key)}
-                            className="text-xs px-2 py-1 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 transition"
+                            className="min-h-10 text-xs font-medium px-3 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 transition"
                           >
                             Remove
                           </button>
@@ -538,7 +563,7 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
                   <button
                     type="button"
                     onClick={() => addItem(index)}
-                    className="mt-2 text-xs px-3 py-1.5 rounded-lg bg-white border border-gray-200 hover:bg-gray-100 transition"
+                    className="mt-2 min-h-11 text-sm font-medium px-4 rounded-lg bg-white border border-gray-300 hover:bg-gray-100 transition"
                   >
                     + Add item
                   </button>
@@ -551,7 +576,7 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
             <button
               type="button"
               onClick={addPackage}
-              className="self-start text-sm px-4 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 transition"
+              className="min-h-12 w-full sm:w-auto sm:self-start text-sm font-medium px-5 rounded-lg bg-gray-100 hover:bg-gray-200 transition"
             >
               + Add another box
             </button>
@@ -588,7 +613,7 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
           <button
             type="submit"
             disabled={savingPackage}
-            className="self-start text-sm px-4 py-1.5 rounded-lg bg-black text-white hover:bg-gray-800 transition disabled:opacity-50"
+            className="min-h-12 w-full sm:w-auto sm:self-start text-sm font-semibold px-5 rounded-lg bg-black text-white hover:bg-gray-800 transition disabled:opacity-50"
           >
             {savingPackage ? "Saving..." : "Save Package Info"}
           </button>
@@ -597,6 +622,7 @@ const JobDetailsForm = ({ jobData, jobId, setJobData, items, setItems }) => {
 
       {/* 3. PAYMENT */}
       <SectionCard
+        id="sec-payment"
         step={3}
         title="Payment"
         subtitle="Paid or not, method and proof"

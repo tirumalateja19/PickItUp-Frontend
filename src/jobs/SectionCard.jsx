@@ -1,5 +1,8 @@
-const SectionCard = ({ step, title, subtitle, right, children }) => (
-  <section className="border border-gray-200 rounded-xl bg-white shadow-sm overflow-hidden">
+const SectionCard = ({ id, step, title, subtitle, right, children }) => (
+  <section
+    id={id}
+    className="scroll-mt-16 border border-gray-200 rounded-xl bg-white shadow-sm overflow-hidden"
+  >
     <div className="flex items-center justify-between gap-3 px-4 py-3 bg-gray-50 border-b border-gray-200">
       <div className="flex items-center gap-3 min-w-0">
         {step && (

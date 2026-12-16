@@ -8,10 +8,19 @@ import AdminSubmit from "./AdminSubmit";
 import Shipment from "../jobs/Shipment";
 import JobTimeline from "../jobs/JobTimeline";
 import JobSummary from "../jobs/JobSummary";
-import { ArrowLeft, Loader2, MessageCircle, Pencil } from "lucide-react";
+import {
+  ArrowLeft,
+  Loader2,
+  MapPin,
+  MessageCircle,
+  Pencil,
+  Phone,
+} from "lucide-react";
 import CancelJob from "../jobs/CancelJob";
 import SectionCard from "../jobs/SectionCard";
 import QuestionsPanel from "../jobs/QuestionsPanel";
+import JobSectionNav from "../jobs/JobSectionNav";
+import StatusBadge from "../jobs/StatusBadge";
 import { openWhatsApp } from "../utils/whatsapp";
 
 const LOCK_REASONS = [
@@ -216,7 +225,7 @@ const AdminJobDetail = () => {
   );
 
   return (
-    <div className="p-2">
+    <div className="p-2 max-sm:p-0">
       <Link
         to="/admin/jobs"
         className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-black transition mb-4"
@@ -224,12 +233,17 @@ const AdminJobDetail = () => {
         <ArrowLeft className="size-4" />
         Back to Jobs
       </Link>
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-8">
-        <div className="bg-white rounded-2xl border border-gray-200 p-6 flex flex-col gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-8 max-sm:gap-4">
+        <div className="bg-white rounded-2xl border border-gray-200 p-6 flex flex-col gap-5 max-sm:gap-4 max-sm:rounded-none max-sm:border-0 max-sm:bg-transparent max-sm:p-0">
           {/* Header: client + who holds the job */}
-          <div>
+          <div className="max-sm:rounded-2xl max-sm:border max-sm:border-gray-200 max-sm:bg-white max-sm:p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <h2 className="text-2xl font-bold text-black">{clientName}</h2>
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <h2 className="text-2xl font-bold text-black">{clientName}</h2>
+                <span className="sm:hidden">
+                  <StatusBadge status={jobData.status} />
+                </span>
+              </div>
               {canEdit && (
                 <Link
                   to={`/admin/jobs/${id}/edit`}
@@ -243,7 +257,35 @@ const AdminJobDetail = () => {
             <p className="mt-1 text-sm text-gray-600">
               {clientAddress}, {clientCity}
             </p>
-            <p className="text-sm text-gray-600">{clientNumber}</p>
+            <a
+              href={`tel:${clientNumber}`}
+              className="block text-sm text-gray-600"
+            >
+              {clientNumber}
+            </a>
+
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:hidden">
+              <a
+                href={`tel:${clientNumber}`}
+                className={`flex min-h-11 items-center justify-center gap-2 rounded-xl border border-gray-300 text-sm font-semibold text-gray-800 ${
+                  jobData.mapLink ? "" : "col-span-2"
+                }`}
+              >
+                <Phone size={16} />
+                Call
+              </a>
+              {jobData.mapLink && (
+                <a
+                  href={jobData.mapLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-gray-300 text-sm font-semibold text-gray-800"
+                >
+                  <MapPin size={16} />
+                  Map
+                </a>
+              )}
+            </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
               <span className="text-gray-400">Assigned to</span>
@@ -254,7 +296,7 @@ const AdminJobDetail = () => {
                 <button
                   type="button"
                   onClick={() => setShowAssign((v) => !v)}
-                  className="text-xs px-3 py-1 rounded-full border border-gray-300 hover:bg-gray-50 transition"
+                  className="text-xs px-3 py-1 rounded-full border border-gray-300 hover:bg-gray-50 transition max-sm:min-h-10 max-sm:px-4"
                 >
                   {showAssign ? "Cancel" : "Reassign"}
                 </button>
@@ -285,7 +327,7 @@ const AdminJobDetail = () => {
                       type="button"
                       onClick={handleAssign}
                       disabled={assigning || !selectedPartnerId}
-                      className="flex-1 text-sm px-4 py-2 rounded-lg bg-black text-white hover:bg-gray-800 transition disabled:opacity-50"
+                      className="flex-1 text-sm px-4 py-2 rounded-lg bg-black text-white hover:bg-gray-800 transition disabled:opacity-50 max-sm:min-h-12 max-sm:font-semibold"
                     >
                       {assigning ? "..." : hasAssignee ? "Reassign" : "Assign"}
                     </button>
@@ -293,7 +335,7 @@ const AdminJobDetail = () => {
                       type="button"
                       onClick={handleSelfAssign}
                       disabled={assigning}
-                      className="flex-1 text-sm px-4 py-2 rounded-lg bg-gray-200 text-black hover:bg-gray-300 transition disabled:opacity-50"
+                      className="flex-1 text-sm px-4 py-2 rounded-lg bg-gray-200 text-black hover:bg-gray-300 transition disabled:opacity-50 max-sm:min-h-12 max-sm:font-semibold"
                     >
                       Self-Assign
                     </button>
@@ -303,14 +345,28 @@ const AdminJobDetail = () => {
             )}
           </div>
 
+          <JobSectionNav
+            items={[
+              { id: "sec-questions", label: "Questions" },
+              { id: "sec-receiver", label: "Receiver" },
+              { id: "sec-package", label: "Package" },
+              { id: "sec-payment", label: "Payment" },
+              { id: "sec-photos", label: "Photos" },
+              { id: "sec-submit", label: "Submit" },
+              { id: "sec-shipment", label: "Shipment" },
+              { id: "sec-controls", label: "Controls" },
+            ]}
+          />
+
           <SectionCard
+            id="sec-questions"
             title="Questions"
             subtitle="Questions from the partner about this job"
           >
             <QuestionsPanel jobId={id} />
           </SectionCard>
 
-          <div className={sectionClass}>
+          <div className={`${sectionClass} max-sm:border-0 max-sm:pt-0`}>
             <JobDetailsForm
               jobData={jobData}
               jobId={id}
@@ -321,6 +377,7 @@ const AdminJobDetail = () => {
           </div>
 
           <SectionCard
+            id="sec-photos"
             step={4}
             title="Photos"
             subtitle="ID proof, waybill, packed box and more"
@@ -333,6 +390,7 @@ const AdminJobDetail = () => {
           </SectionCard>
 
           <SectionCard
+            id="sec-submit"
             step={5}
             title="Submit"
             subtitle="Send to office and generate the POD slip"
@@ -341,6 +399,7 @@ const AdminJobDetail = () => {
           </SectionCard>
 
           <SectionCard
+            id="sec-shipment"
             step={6}
             title="Shipment"
             subtitle="Dispatch details"
@@ -349,7 +408,10 @@ const AdminJobDetail = () => {
           </SectionCard>
 
           {/* Job controls: kept at the bottom, away from the day-to-day form */}
-          <div className={sectionClass}>
+          <div
+            id="sec-controls"
+            className={`${sectionClass} scroll-mt-16 max-sm:rounded-2xl max-sm:border max-sm:bg-white max-sm:p-4`}
+          >
             <h3 className="text-lg font-semibold text-black mb-4">
               Job controls
             </h3>
@@ -373,7 +435,7 @@ const AdminJobDetail = () => {
                   <button
                     onClick={handleUpdateStatus}
                     disabled={updatingStatus || !statusValue}
-                    className="text-sm px-4 py-2 rounded-lg bg-black text-white hover:bg-gray-800 transition disabled:opacity-50"
+                    className="text-sm px-4 py-2 rounded-lg bg-black text-white hover:bg-gray-800 transition disabled:opacity-50 max-sm:min-h-12 max-sm:w-full max-sm:font-semibold"
                   >
                     {updatingStatus ? "..." : "Update status"}
                   </button>
@@ -386,7 +448,7 @@ const AdminJobDetail = () => {
                   <button
                     onClick={handleUnlock}
                     disabled={lockingOrUnlocking}
-                    className="text-sm px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition disabled:opacity-50 w-full"
+                    className="text-sm px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition disabled:opacity-50 w-full max-sm:min-h-12 max-sm:font-semibold"
                   >
                     {lockingOrUnlocking ? "..." : "Unlock job"}
                   </button>
@@ -423,7 +485,7 @@ const AdminJobDetail = () => {
                     <button
                       onClick={handleLock}
                       disabled={lockingOrUnlocking || !lockReason}
-                      className="text-sm px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition disabled:opacity-50"
+                      className="text-sm px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition disabled:opacity-50 max-sm:min-h-12 max-sm:w-full max-sm:font-semibold"
                     >
                       {lockingOrUnlocking ? "..." : "Lock job"}
                     </button>

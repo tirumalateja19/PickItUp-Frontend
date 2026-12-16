@@ -304,7 +304,7 @@ const PaymentSection = ({ jobData, jobId, setJobData }) => {
         <button
           type="submit"
           disabled={busy}
-          className="self-start text-sm px-4 py-1.5 rounded-lg bg-black text-white hover:bg-gray-800 transition disabled:opacity-50"
+          className="min-h-12 w-full sm:w-auto sm:self-start text-sm font-semibold px-5 rounded-lg bg-black text-white hover:bg-gray-800 transition disabled:opacity-50"
         >
           {saving ? "Saving..." : "Save Payment"}
         </button>

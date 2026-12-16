@@ -134,8 +134,8 @@ const Login = () => {
       </div>
 
       {/* Right — login card */}
-      <div className="flex-1 flex items-center justify-center p-6 relative">
-        {/* Soft ambient glow behind the card */}
+      <div className="flex-1 flex items-center justify-center p-6 relative overflow-hidden">
+        {/* Soft ambient glow behind the card (clipped so it cannot widen the page) */}
         <div
           aria-hidden
           className="absolute size-105 rounded-full bg-black/5 blur-3xl pointer-events-none"
@@ -212,7 +212,7 @@ const Login = () => {
                     onChange={(e) => setUserName(e.target.value)}
                     required
                     placeholder="Username"
-                    pattern="[A-Za-z][A-Za-z0-9\- ]*"
+                    pattern="[A-Za-z][A-Za-z0-9\-]*"
                     minLength="3"
                     maxLength="30"
                     title="Only letters, numbers or dash"

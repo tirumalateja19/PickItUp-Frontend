@@ -150,7 +150,7 @@ const PhotoUpload = ({
           <button
             type="submit"
             disabled={uploading}
-            className="self-start text-sm px-4 py-1.5 rounded-lg bg-black text-white hover:bg-gray-800 transition disabled:opacity-50"
+            className="min-h-12 w-full sm:w-auto sm:self-start text-sm font-semibold px-5 rounded-lg bg-black text-white hover:bg-gray-800 transition disabled:opacity-50"
           >
             {uploading ? "Uploading..." : "Upload photo"}
           </button>
@@ -216,12 +216,12 @@ const PhotoUpload = ({
                         onClick={() => setConfirmDeleteId(photo._id)}
                         disabled={deletingId === photo._id}
                         title="Delete photo"
-                        className="absolute top-1 right-1 flex items-center justify-center size-6 rounded-full bg-white/90 border border-gray-200 text-gray-500 hover:text-red-600 hover:bg-white transition opacity-0 group-hover:opacity-100 disabled:opacity-50"
+                        className="absolute top-1 right-1 flex items-center justify-center size-6 rounded-full bg-white/90 border border-gray-200 text-gray-500 hover:text-red-600 hover:bg-white transition opacity-0 group-hover:opacity-100 disabled:opacity-50 max-sm:size-9 max-sm:opacity-100 [@media(hover:none)]:opacity-100"
                       >
                         {deletingId === photo._id ? (
-                          <Loader2 className="size-3 animate-spin" />
+                          <Loader2 className="size-3 animate-spin max-sm:size-4" />
                         ) : (
-                          <Trash2 className="size-3" />
+                          <Trash2 className="size-3 max-sm:size-4" />
                         )}
                       </button>
                     )}

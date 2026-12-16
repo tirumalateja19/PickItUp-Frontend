@@ -41,7 +41,7 @@ const CancelJob = ({ jobData, jobId, setJobData }) => {
   }
 
   return (
-    <div className="border-t border-gray-200 pt-4">
+    <div className="border-t border-gray-200 pt-4 max-sm:rounded-2xl max-sm:border max-sm:border-red-200 max-sm:bg-red-50/50 max-sm:p-4">
       <h3 className="font-semibold text-black mb-2">Cancel job</h3>
 
       {alreadyDispatched && (
@@ -55,7 +55,7 @@ const CancelJob = ({ jobData, jobId, setJobData }) => {
           type="button"
           onClick={() => setConfirming(true)}
           disabled={alreadyDispatched}
-          className="flex items-center gap-1.5 text-sm px-4 py-2 rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-1.5 text-sm px-4 py-2 rounded-lg border border-red-300 text-red-600 hover:bg-red-50 transition disabled:opacity-40 disabled:cursor-not-allowed max-sm:min-h-12 max-sm:w-full max-sm:justify-center max-sm:bg-white max-sm:font-semibold"
         >
           <Ban className="size-4" />
           Cancel job
@@ -69,12 +69,12 @@ const CancelJob = ({ jobData, jobId, setJobData }) => {
             rows={2}
             className="p-2 rounded-lg border border-gray-300 text-sm w-full resize-none"
           />
-          <div className="flex gap-2">
+          <div className="flex gap-2 max-sm:flex-col">
             <button
               type="button"
               onClick={handleCancel}
               disabled={cancelling}
-              className="text-sm px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition disabled:opacity-50"
+              className="text-sm px-4 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700 transition disabled:opacity-50 max-sm:min-h-12 max-sm:font-semibold"
             >
               {cancelling ? "Cancelling..." : "Yes, cancel job"}
             </button>
@@ -85,7 +85,7 @@ const CancelJob = ({ jobData, jobId, setJobData }) => {
                 setReason("");
               }}
               disabled={cancelling}
-              className="text-sm px-4 py-2 rounded-lg bg-gray-200 text-black hover:bg-gray-300 transition disabled:opacity-50"
+              className="text-sm px-4 py-2 rounded-lg bg-gray-200 text-black hover:bg-gray-300 transition disabled:opacity-50 max-sm:min-h-12 max-sm:font-semibold"
             >
               Never mind
             </button>

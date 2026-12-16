@@ -20,7 +20,7 @@ const Layout = () => {
 
   // the most specific link wins (/admin/jobs/create-job over /admin/jobs)
   const pageTitle =
-    [...links]
+    [...links, { to: "/admin/jobs/create-admin", label: "Create Admin" }]
       .filter((l) => location.pathname.startsWith(l.to))
       .sort((a, b) => b.to.length - a.to.length)[0]?.label || "PickItUp";
 
